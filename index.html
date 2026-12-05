@@ -48,7 +48,14 @@
 
     /* Tabs */
     #tabs { display: flex; gap: 6px; padding: 14px 14px 0 20px; }
-    .tab { flex: 1; padding: 10px 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+    .tab { flex: 1; padding: 8px 3px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink-2); font-size: 12px; font-weight: 600; line-height: 1.2; }
+    .cost-opt { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .cost-opt.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); background: #FFFCF4; }
+    .cost-opt-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 800; color: var(--ink); }
+    .cost-opt-sub { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+    .cost-opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .cost-opt-grid div { font-size: 11px; color: var(--ink-2); font-weight: 700; text-transform: uppercase; }
+    .cost-opt-grid b { display: block; font-size: 16px; color: var(--ink); text-transform: none; }
     .tab.active { background: var(--dark); border-color: var(--dark); color: #fff; }
 
     #tab-intro { padding: 10px 14px 0 20px; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
@@ -203,6 +210,7 @@
 
   <div id="tabs">
     <button class="tab active" data-mode="flip">Flip 70%</button>
+    <button class="tab" data-mode="cost">By House Price</button>
     <button class="tab" data-mode="sell">Sell Price</button>
     <button class="tab" data-mode="budget">Repair Budget</button>
   </div>
@@ -238,6 +246,22 @@
       <div class="field" data-field="repairs">
         <div class="field-label">Repairs — estimated cost</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
+      </div>
+    </div>
+
+    <!-- Cost mode: everything from the house price -->
+    <div id="cost-fields" style="display:none;">
+      <div class="field active" data-field="cost">
+        <div class="field-label">Price of the house — what I pay</div>
+        <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
+      </div>
+      <div id="cost-reno-wrap" style="margin: 6px 0 4px;">
+        <div class="field-label" style="margin-bottom:8px;">How much damage?</div>
+        <div style="display:flex; gap:6px;">
+          <button class="reno-btn cost-reno" data-pct="0.12"><div class="rn">Cosmetic</div><div class="rp">paint, floors</div></button>
+          <button class="reno-btn cost-reno active" data-pct="0.175"><div class="rn">Moderate</div><div class="rp">kitchen, bath</div></button>
+          <button class="reno-btn cost-reno" data-pct="0.25"><div class="rn">Major</div><div class="rp">roof, HVAC</div></button>
+        </div>
       </div>
     </div>
 
@@ -383,16 +407,28 @@ function calcBudget(buy, sale, pct) {
   const profit  = maxMat > 0 ? target : net - buy;
   return { spread, closing, holding, profit, maxMat };
 }
+// From the house price only: assume you paid the 70%-rule max offer.
+// price = ARV × 70% − repairs, repairs = renovation % × ARV
+// → ARV = price ÷ (70% − renovation %). Profit ≈ 21% of the sale price.
+function calcCost(cost, renoPct) {
+  if (!cost) return null;
+  const arv = cost / (RATES.rule - renoPct);              // sale price needed
+  const repairs = arv * renoPct;
+  const closing = arv * RATES.closing, holding = arv * RATES.holding;
+  const profit  = arv - cost - repairs - closing - holding;
+  return { sellFor: arv, repairs, repairPctCost: repairs / cost * 100, closing, holding, profit,
+           margin: profit / arv * 100, roi: profit / (cost + repairs) * 100, renoPct };
+}
 // ── CALC-END ───────────────────────────────────────────────────────
 
-const INPUTS = { flip: ['arv','askingPrice','repairs'], sell: ['buyPrice','materials'], budget: ['buyPrice','salePrice'] };
+const INPUTS = { flip: ['arv','askingPrice','repairs'], cost: ['cost'], sell: ['buyPrice','materials'], budget: ['buyPrice','salePrice'] };
 
 const state = {
   mode: 'flip',
   active: 'arv',     // what the big number shows
   editing: null,     // which field the keypad types into
-  arv: '', repairs: '', askingPrice: '', buyPrice: '', materials: '', salePrice: '',
-  profitPct: 15,
+  arv: '', repairs: '', askingPrice: '', buyPrice: '', materials: '', salePrice: '', cost: '',
+  profitPct: 15, costReno: 0.175,
   reno: null, repairsFromReno: false,
   result: null,
   hasCalculated: false,
@@ -415,6 +451,9 @@ const INFO = {
   sell20:     { title:'Sale Price for 20% Profit', text:'List at this price so your profit is 20% of the sale price, after closing and holding costs.' },
   sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot: profit is 30% of the sale price, after all costs. It leaves room for surprises.' },
   sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target: profit is 40% of the sale price. Possible in strong markets or with low repair costs.' },
+  cost:       { title:'Price of the House', text:'What you pay for the house. FlipCalc works out the repair budget, the price it needs to sell for and your profit, using the 70% rule.' },
+  sellFor:    { title:'It Needs to Sell For', text:'The lowest after-repair value that makes this price fit the 70% rule. If similar fixed-up homes nearby sell for less, the price is too high.' },
+  repairs_c:  { title:'Repairs & Materials Budget', text:'How much you can spend fixing it, based on the damage level: Cosmetic 12%, Moderate 17.5% or Major 25% of the sale price. It is also shown as a % of what you paid.' },
   salePrice:  { title:'Sale Price After Repairs', text:'What you expect to sell for. The higher this is compared to your purchase price, the more you can spend on labor and materials.' },
   maxMat:     { title:'Labor & Materials Budget', text:'The most you can spend fixing the house and still make your target profit. Every dollar over comes out of your profit.' },
   profit_b:   { title:'Your Profit', text:'What you take home after buying, renovating, closing and holding, if you spend the full material budget.' },
@@ -451,6 +490,15 @@ const FLIP_STRIPS = [
   {key:'profit',     label:'Profit',    color:'#1F7A3D', type:'earn'},
   {key:'margin',     label:'Profit %',  color:'#6E8F2B', type:'earn'},
 ];
+const COST_STRIPS = [
+  {key:'cost',      label:'Price',     color:'#C4623E', type:'spend'},
+  {key:'repairs',   label:'Repairs',   color:'#9A5BB0', type:'spend'},
+  {key:'sellFor',   label:'Sell For',  color:'#3B8C8C', type:'info'},
+  {key:'closing',   label:'Closing',   color:'#B8435E', type:'spend'},
+  {key:'holding',   label:'Holding',   color:'#3F7FB0', type:'spend'},
+  {key:'profit',    label:'Profit',    color:'#1F7A3D', type:'earn'},
+  {key:'margin',    label:'Profit %',  color:'#6E8F2B', type:'earn'},
+];
 const SELL_STRIPS = [
   {key:'buyPrice',  label:'Paid',       color:'#C4623E', type:'spend'},
   {key:'materials', label:'Materials',  color:'#9A5BB0', type:'spend'},
@@ -469,7 +517,7 @@ const BUDGET_STRIPS = [
   {key:'maxMat',    label:'Budget', color:'#9A5BB0', type:'info'},
 ];
 function getStrips() {
-  return state.mode === 'flip' ? FLIP_STRIPS : state.mode === 'sell' ? SELL_STRIPS : BUDGET_STRIPS;
+  return {flip:FLIP_STRIPS, cost:COST_STRIPS, sell:SELL_STRIPS, budget:BUDGET_STRIPS}[state.mode];
 }
 
 function getStripVal(key) {
@@ -487,7 +535,7 @@ function getHero(key) {
   const configs = {
     arv:        {label:'After Repair Value',       val:num(state.arv),         tone:'ink'},
     askingPrice:{label:'Asking Price',             val:num(state.askingPrice), tone:'ink'},
-    repairs:    {label:'Repair Cost',              val:num(state.repairs),     tone:'ink'},
+    repairs:    {label:state.mode==='cost'?'Repairs & Materials Budget':'Repair Cost', val:state.mode==='cost'?(r?r.repairs:0):num(state.repairs), tone:'ink'},
     maxOffer:   {label:'Max Offer — 70% Rule',     val:r?r.maxOffer:0,         tone:r&&r.maxOffer<=0?'bad':'ink'},
     spread:     {label:'Gross Spread',             val:r?r.spread:0,           tone:'ink'},
     closing:    {label:'Closing Costs (6%)',       val:r?r.closing:0,          tone:'bad'},
@@ -501,6 +549,8 @@ function getHero(key) {
     sell20:     {label:'Sale at 20% Profit',       val:r?r.sell20:0,           tone:'ink'},
     sell30:     {label:'Sale at 30% Profit',       val:r?r.sell30:0,           tone:'gold'},
     sell40:     {label:'Sale at 40% Profit',       val:r?r.sell40:0,           tone:'good'},
+    cost:       {label:'Price of the House',       val:num(state.cost),        tone:'ink'},
+    sellFor:    {label:'It Needs to Sell For',     val:r?r.sellFor:0,          tone:'ink'},
     salePrice:  {label:'Target Sale Price',        val:num(state.salePrice),   tone:'ink'},
     maxMat:     {label:'Labor & Materials Budget',    val:r?r.maxMat:0,           tone:r?good(r.maxMat):'ink'},
   };
@@ -509,11 +559,12 @@ function getHero(key) {
 
 const INTROS = {
   flip:   '<b>What is the most I should pay?</b> Enter the value after repairs and the repair cost.',
+  cost:   '<b>I know the price of the house. What does the rest look like?</b> Enter the price and pick the damage.',
   sell:   '<b>What price should I sell for?</b> Enter what you paid and what you spent fixing it.',
   budget: '<b>How much can I spend fixing it and still make my profit?</b> Enter what you paid, what it will sell for, and the profit you want.',
 };
 
-const FIELD_NAMES = { arv:'After Repair Value', askingPrice:'Asking Price', repairs:'Repairs', buyPrice:'I Paid', materials:'Labor & Materials', salePrice:'I Can Sell For' };
+const FIELD_NAMES = { cost:'Price of the House', arv:'After Repair Value', askingPrice:'Asking Price', repairs:'Repairs', buyPrice:'I Paid', materials:'Labor & Materials', salePrice:'I Can Sell For' };
 
 // ── Render ───────────────────────────────────────────────────────
 function render() {
@@ -580,6 +631,9 @@ function render() {
         {label:'Profit % of Sale',  val:Math.round(r.margin)+'%', tone:r.margin>=0?'good':'bad'},
         {label:'ROI',               val:Math.round(r.roi)+'%', tone:r.roi>=0?'good':'bad'},
       ];
+    } else if (state.mode === 'cost') {
+      resultsEl.appendChild(costOptions());
+      resultsEl.appendChild(costBreakdown(r));
     } else if (state.mode === 'sell') {
       items = [
         {label:'Break Even',     val:fmt(r.breakEven), tone:'ink'},
@@ -606,7 +660,8 @@ function render() {
   }
 
   // Info panel
-  const infoKey = state.mode === 'budget' && (state.active === 'profit' || state.active === 'spread') ? state.active + '_b' : state.active;
+  const infoKey = state.mode === 'budget' && (state.active === 'profit' || state.active === 'spread') ? state.active + '_b'
+                : state.mode === 'cost' && state.active === 'repairs' ? 'repairs_c' : state.active;
   const info = INFO[infoKey];
   const infoPanel = document.getElementById('info-panel');
   if (info) {
@@ -620,6 +675,45 @@ function render() {
   document.getElementById('kp-field').textContent = state.editing ? 'Typing: ' + FIELD_NAMES[state.editing] : '';
   updateFields();
   updateSlider();
+}
+
+const COST_LEVELS = [[0.12,'Cosmetic'],[0.175,'Moderate'],[0.25,'Major']];
+function costOptions() {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:8px;';
+  COST_LEVELS.forEach(function(l) {
+    const c = calcCost(num(state.cost), l[0]);
+    const b = document.createElement('button');
+    b.className = 'cost-opt' + (state.costReno === l[0] ? ' active' : '');
+    b.innerHTML = '<div class="cost-opt-head"><span>' + l[1] + '</span><span class="cost-opt-sub">repairs ' + Math.round(c.repairPctCost) + '% of price</span></div>'
+      + '<div class="cost-opt-grid"><div>Repairs<b>' + fmt(c.repairs) + '</b></div><div>Sell for<b>' + fmt(c.sellFor) + '</b></div><div>Profit<b class="tone-good">' + fmt(c.profit) + '</b></div></div>';
+    b.addEventListener('click', function() { setCostReno(l[0]); });
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+function costBreakdown(r) {
+  const name = (COST_LEVELS.filter(function(l){ return l[0] === state.costReno; })[0] || ['', ''])[1];
+  const rows = [
+    ['', 'It needs to sell for', fmtFull(r.sellFor)],
+    ['minus', '− Price of the house', fmtFull(num(state.cost))],
+    ['minus', '− Repairs & materials (' + Math.round(r.repairPctCost) + '% of price)', fmtFull(r.repairs)],
+    ['minus', '− Closing costs (6% of sale)', fmtFull(r.closing)],
+    ['minus', '− Holding costs (3% of sale)', fmtFull(r.holding)],
+  ];
+  const d = document.createElement('div');
+  d.className = 'breakdown';
+  d.innerHTML = '<div class="bd-title">' + esc(name) + ' — how it adds up</div>'
+    + rows.map(function(x){ return '<div class="bd-row ' + x[0] + '"><span>' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></div>'; }).join('')
+    + '<div class="bd-row total"><span>= Your profit (' + Math.round(r.margin) + '% of sale)</span><span class="tone-good">' + esc(fmtFull(r.profit)) + '</span></div>'
+    + '<div class="bd-note">This assumes the house price fits the 70% rule. If fixed-up homes nearby sell for less than ' + esc(fmtFull(r.sellFor)) + ', the price is too high.</div>';
+  return d;
+}
+function setCostReno(pct) {
+  state.costReno = pct;
+  document.querySelectorAll('.cost-reno').forEach(function(b){ b.classList.toggle('active', parseFloat(b.dataset.pct) === pct); });
+  liveCalc();
+  render();
 }
 
 function budgetBreakdown(r) {
@@ -681,6 +775,16 @@ function switchMode(mode) {
     if (mode === 'sell'   && state.repairs) state.materials = state.repairs;
     if (mode === 'budget' && state.arv)     state.salePrice = state.arv;
   }
+  if (prev === 'flip' && mode === 'cost' && r && r.maxOffer > 0) state.cost = String(Math.round(r.maxOffer));
+  if (prev === 'cost' && r) {
+    if (mode === 'flip') {
+      state.arv = String(Math.round(r.sellFor)); state.repairs = String(Math.round(r.repairs)); state.repairsFromReno = false;
+    } else {
+      state.buyPrice = state.cost;
+      if (mode === 'sell')   state.materials = String(Math.round(r.repairs));
+      if (mode === 'budget') state.salePrice = String(Math.round(r.sellFor));
+    }
+  }
   if (mode === 'flip') {
     if (prev === 'budget' && state.salePrice) state.arv     = state.salePrice;
     if (prev === 'sell'   && state.materials) { state.repairs = state.materials; state.repairsFromReno = false; }
@@ -696,6 +800,7 @@ function switchMode(mode) {
   document.getElementById('flip-fields').style.display   = mode === 'flip'   ? 'block' : 'none';
   document.getElementById('sell-fields').style.display   = mode === 'sell'   ? 'block' : 'none';
   document.getElementById('budget-fields').style.display = mode === 'budget' ? 'block' : 'none';
+  document.getElementById('cost-fields').style.display   = mode === 'cost'   ? 'block' : 'none';
 
   closeKeypad();
   liveCalc();
@@ -742,6 +847,7 @@ function setField(field, val) {
 // Live calculation — strips update as you type
 function liveCalc() {
   if (state.mode === 'flip')   state.result = calcFlip(num(state.arv), num(state.repairs), num(state.askingPrice));
+  if (state.mode === 'cost')   state.result = calcCost(num(state.cost), state.costReno);
   if (state.mode === 'sell')   state.result = calcSell(num(state.buyPrice), num(state.materials));
   if (state.mode === 'budget') state.result = calcBudget(num(state.buyPrice), num(state.salePrice), state.profitPct);
   if (!state.result) state.hasCalculated = false;
@@ -752,7 +858,7 @@ function calculate() {
   liveCalc();
   if (!state.result) { shake(); return; }
   state.hasCalculated = true;
-  state.active = state.mode === 'flip' ? 'maxOffer' : state.mode === 'sell' ? 'sell30' : 'maxMat';
+  state.active = {flip:'maxOffer', cost:'repairs', sell:'sell30', budget:'maxMat'}[state.mode];
   document.getElementById('btn-calc').textContent = 'Recalculate';
   closeKeypad();
   render();
@@ -760,12 +866,12 @@ function calculate() {
 
 function clearReno() {
   state.reno = null; state.repairsFromReno = false;
-  document.querySelectorAll('.reno-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('#reno-btns .reno-btn').forEach(function(b){ b.classList.remove('active'); });
   document.getElementById('reno-info').style.display = 'none';
 }
 
 function reset() {
-  state.arv = ''; state.repairs = ''; state.askingPrice = ''; state.buyPrice = ''; state.materials = ''; state.salePrice = '';
+  state.arv = ''; state.repairs = ''; state.askingPrice = ''; state.buyPrice = ''; state.materials = ''; state.salePrice = ''; state.cost = '';
   state.result = null; state.hasCalculated = false;
   state.active = INPUTS[state.mode][0];
   clearReno();
@@ -798,11 +904,14 @@ document.addEventListener('click', function(e) {
 });
 
 const RENO_NAMES = {'0.12':'Cosmetic — paint, floors, fixtures', '0.175':'Moderate — kitchen, bath, appliances', '0.25':'Major — roof, HVAC, structural'};
-document.querySelectorAll('.reno-btn').forEach(function(btn) {
+document.querySelectorAll('.cost-reno').forEach(function(btn) {
+  btn.addEventListener('click', function() { setCostReno(parseFloat(btn.dataset.pct)); });
+});
+document.querySelectorAll('#reno-btns .reno-btn').forEach(function(btn) {
   btn.addEventListener('click', function() {
     const pct = parseFloat(btn.dataset.pct);
     const a = num(state.arv);
-    document.querySelectorAll('.reno-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('#reno-btns .reno-btn').forEach(function(b){ b.classList.remove('active'); });
     btn.classList.add('active');
     state.reno = pct;
     state.repairsFromReno = true;
@@ -865,7 +974,7 @@ function renderHistory() {
     item.innerHTML =
       '<div class="history-item-left">' +
         '<div class="history-item-name">' + esc(deal.name) + '</div>' +
-        '<div class="history-item-meta">' + esc({flip:'Flip 70%', sell:'Sell Price', budget:'Repair Budget'}[deal.mode] || deal.mode) + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
+        '<div class="history-item-meta">' + esc({flip:'Flip 70%', cost:'By House Price', sell:'Sell Price', budget:'Repair Budget'}[deal.mode] || deal.mode) + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
       '</div>' +
       '<div class="history-item-right">' +
         '<div class="history-item-offer">' + fmt(s.headline || 0) + '</div>' +
@@ -892,6 +1001,8 @@ function loadDeal(deal) {
   state.materials   = String(deal.materials || '');
   state.salePrice   = String(deal.salePrice || '');
   state.profitPct   = deal.profitPct || 15;
+  state.cost        = String(deal.cost || '');
+  if (deal.costReno) setCostReno(deal.costReno);
   calculate();
 }
 
@@ -913,8 +1024,9 @@ function saveDeal(name) {
     arv: state.arv, repairs: state.repairs, askingPrice: state.askingPrice,
     buyPrice: state.buyPrice, materials: state.materials, salePrice: state.salePrice, profitPct: state.profitPct,
     maxOffer: r.maxOffer, maxMat: r.maxMat,
-    headline: state.mode === 'flip' ? r.maxOffer : state.mode === 'sell' ? r.sell30 : r.maxMat,
-    headlineLabel: state.mode === 'flip' ? 'max offer' : state.mode === 'sell' ? 'sell for 30%' : 'max materials',
+    cost: state.cost, costReno: state.costReno,
+    headline: {flip:r.maxOffer, cost:r.repairs, sell:r.sell30, budget:r.maxMat}[state.mode],
+    headlineLabel: {flip:'max offer', cost:'repair budget', sell:'sell for 30%', budget:'max materials'}[state.mode],
     profit: state.mode === 'sell' ? null : r.profit,
   };
   const h = getHistory(); h.push(deal); saveHistory(h);
