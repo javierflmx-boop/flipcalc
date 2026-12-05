@@ -51,6 +51,16 @@
     .tab { flex: 1; padding: 10px 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
     .tab.active { background: var(--dark); border-color: var(--dark); color: #fff; }
 
+    #tab-intro { padding: 10px 14px 0 20px; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+    #tab-intro b { color: var(--ink); }
+    .breakdown { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .bd-title { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-2); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+    .bd-row { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; padding: 5px 0; color: var(--ink); }
+    .bd-row span:last-child { font-weight: 700; white-space: nowrap; }
+    .bd-row.minus span:last-child { color: var(--bad); }
+    .bd-row.total { border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 8px; font-weight: 800; font-size: 17px; }
+    .bd-note { font-size: 13px; color: var(--ink-2); margin-top: 8px; line-height: 1.4; }
+
     /* Hero */
     #hero { padding: 18px 14px 0 20px; }
     #hero-label { font-size: 12px; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
@@ -194,8 +204,10 @@
   <div id="tabs">
     <button class="tab active" data-mode="flip">Flip 70%</button>
     <button class="tab" data-mode="sell">Sell Price</button>
-    <button class="tab" data-mode="budget">Mat. Budget</button>
+    <button class="tab" data-mode="budget">Repair Budget</button>
   </div>
+
+  <div id="tab-intro"></div>
 
   <div id="hero">
     <div id="hero-label">After Repair Value</div>
@@ -248,7 +260,7 @@
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
       <div class="field" data-field="salePrice">
-        <div class="field-label">I Can Sell For</div>
+        <div class="field-label">I Can Sell For — after repairs</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
       <div id="slider-wrap">
@@ -399,8 +411,8 @@ const INFO = {
   sell20:     { title:'Sale Price for 20% Profit', text:'List at this price to make 20% on the money you put in (purchase + labor & materials), after closing and holding costs.' },
   sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot: 30% on the money you put in, after all costs. It leaves room for surprises.' },
   sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target: 40% on the money you put in. Possible in strong markets or with low repair costs.' },
-  salePrice:  { title:'Target Sale Price', text:'What you expect to sell for. The higher this is compared to your purchase price, the more you can spend on labor and materials.' },
-  maxMat:     { title:'Max Labor & Materials', text:'The most you can spend on labor and materials and still hit your profit target. Every dollar over comes out of your profit.' },
+  salePrice:  { title:'Sale Price After Repairs', text:'What you expect to sell for. The higher this is compared to your purchase price, the more you can spend on labor and materials.' },
+  maxMat:     { title:'Labor & Materials Budget', text:'The most you can spend fixing the house and still make your target profit. Every dollar over comes out of your profit.' },
   profit_b:   { title:'Your Profit', text:'What you take home after buying, renovating, closing and holding, if you spend the full material budget.' },
   spread_b:   { title:'Gross Spread', text:'Sale price minus purchase price, before any costs. This is the total pool of money you have to work with.' },
 };
@@ -450,7 +462,7 @@ const BUDGET_STRIPS = [
   {key:'closing',   label:'Closing',  color:'#B8435E', type:'spend'},
   {key:'holding',   label:'Holding',  color:'#3F7FB0', type:'spend'},
   {key:'profit',    label:'Profit',   color:'#1F7A3D', type:'earn'},
-  {key:'maxMat',    label:'Max Mat.', color:'#9A5BB0', type:'info'},
+  {key:'maxMat',    label:'Budget', color:'#9A5BB0', type:'info'},
 ];
 function getStrips() {
   return state.mode === 'flip' ? FLIP_STRIPS : state.mode === 'sell' ? SELL_STRIPS : BUDGET_STRIPS;
@@ -485,16 +497,23 @@ function getHero(key) {
     sell30:     {label:'Sale at 30% Profit',       val:r?r.sell30:0,           tone:'gold'},
     sell40:     {label:'Sale at 40% Profit',       val:r?r.sell40:0,           tone:'good'},
     salePrice:  {label:'Target Sale Price',        val:num(state.salePrice),   tone:'ink'},
-    maxMat:     {label:'Max Labor & Materials',    val:r?r.maxMat:0,           tone:r?good(r.maxMat):'ink'},
+    maxMat:     {label:'Labor & Materials Budget',    val:r?r.maxMat:0,           tone:r?good(r.maxMat):'ink'},
   };
   return configs[key] || configs[INPUTS[state.mode][0]];
 }
+
+const INTROS = {
+  flip:   '<b>What is the most I should pay?</b> Enter the value after repairs and the repair cost.',
+  sell:   '<b>What price should I sell for?</b> Enter what you paid and what you spent fixing it.',
+  budget: '<b>How much can I spend fixing it and still make my profit?</b> Enter what you paid, what it will sell for, and the profit you want.',
+};
 
 const FIELD_NAMES = { arv:'After Repair Value', askingPrice:'Asking Price', repairs:'Repairs', buyPrice:'I Paid', materials:'Labor & Materials', salePrice:'I Can Sell For' };
 
 // ── Render ───────────────────────────────────────────────────────
 function render() {
   const r = state.result;
+  document.getElementById('tab-intro').innerHTML = INTROS[state.mode];
 
   // Hero
   const hero = getHero(state.active);
@@ -565,13 +584,9 @@ function render() {
     } else {
       if (r.maxMat <= 0) {
         resultsEl.appendChild(verdictBox(false, 'Budget check', 'Not enough room for ' + state.profitPct + '% profit',
-          'Even with $0 in labor and materials you would make ' + fmtFull(r.profit) + '. Lower the target or the purchase price.'));
+          'Even with $0 in labor and materials you would ' + (r.profit >= 0 ? 'make only ' + fmtFull(r.profit) : 'lose ' + fmtFull(-r.profit)) + '. You need a higher sale price, a lower purchase price, or a lower target.'));
       }
-      items = [
-        {label:'Max Materials',  val:fmt(r.maxMat),            tone:r.maxMat>0?'ink':'bad'},
-        {label:'Your Profit',    val:fmt(r.profit),            tone:r.profit>=0?'good':'bad'},
-        {label:'Closing + Hold', val:fmt(r.closing+r.holding), tone:'bad'},
-      ];
+      resultsEl.appendChild(budgetBreakdown(r));
     }
     items.forEach(function(item) {
       const div = document.createElement('div');
@@ -599,6 +614,26 @@ function render() {
   document.getElementById('kp-field').textContent = state.editing ? 'Typing: ' + FIELD_NAMES[state.editing] : '';
   updateFields();
   updateSlider();
+}
+
+function budgetBreakdown(r) {
+  const sale = num(state.salePrice), buy = num(state.buyPrice);
+  const ok = r.maxMat > 0;
+  const rows = [
+    ['', 'Sale price', fmtFull(sale)],
+    ['minus', '− What you paid', fmtFull(buy)],
+    ['minus', '− Closing costs (6% of sale)', fmtFull(r.closing)],
+    ['minus', '− Holding costs (3% of sale)', fmtFull(r.holding)],
+  ];
+  if (ok) rows.push(['minus', '− Your profit (' + state.profitPct + '%)', fmtFull(r.profit)]);
+  const d = document.createElement('div');
+  d.className = 'breakdown';
+  d.innerHTML = '<div class="bd-title">How we got your budget</div>'
+    + rows.map(function(x){ return '<div class="bd-row ' + x[0] + '"><span>' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></div>'; }).join('')
+    + (ok ? '<div class="bd-row total"><span>= You can spend on labor &amp; materials</span><span class="tone-good">' + esc(fmtFull(r.maxMat)) + '</span></div>'
+          + '<div class="bd-note">Your ' + state.profitPct + '% profit is on all the money you put in: ' + esc(fmtFull(buy)) + ' paid + ' + esc(fmtFull(r.maxMat)) + ' labor &amp; materials.</div>'
+          : '<div class="bd-row total"><span>= Left before any repairs</span><span class="tone-bad">' + esc(fmtFull(r.profit)) + '</span></div>');
+  return d;
 }
 
 function verdictBox(good, title, main, sub) {
@@ -824,7 +859,7 @@ function renderHistory() {
     item.innerHTML =
       '<div class="history-item-left">' +
         '<div class="history-item-name">' + esc(deal.name) + '</div>' +
-        '<div class="history-item-meta">' + esc({flip:'Flip 70%', sell:'Sell Price', budget:'Mat. Budget'}[deal.mode] || deal.mode) + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
+        '<div class="history-item-meta">' + esc({flip:'Flip 70%', sell:'Sell Price', budget:'Repair Budget'}[deal.mode] || deal.mode) + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
       '</div>' +
       '<div class="history-item-right">' +
         '<div class="history-item-offer">' + fmt(s.headline || 0) + '</div>' +
