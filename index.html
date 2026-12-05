@@ -269,7 +269,7 @@
           <div id="slider-val">15%</div>
         </div>
         <input type="range" id="profit-slider" min="5" max="40" step="1" value="15" aria-label="Target profit percent"/>
-        <div id="slider-note">Profit on the money you put in (purchase + labor &amp; materials)</div>
+        <div id="slider-note">Profit as a % of the sale price</div>
       </div>
     </div>
   </div>
@@ -339,8 +339,8 @@
 <script>
 // ── CALC-START: the flip math (pure functions, no screen code) ─────
 // Javier's rules: 70% rule, closing 6% and holding 3% of the sale price,
-// renovation % of ARV. Profit % everywhere = profit ÷ money you put in
-// (purchase + repairs / labor & materials).
+// renovation % of ARV. Profit % everywhere = profit ÷ sale price.
+// ROI (profit ÷ money you put in) is shown as extra info on the Flip tab.
 const RATES = { rule: 0.70, closing: 0.06, holding: 0.03 };
 
 function calcFlip(arv, repairs, ask) {
@@ -352,12 +352,14 @@ function calcFlip(arv, repairs, ask) {
   const profit   = spread - closing - holding;          // profit if you buy at max offer
   const totalIn  = maxOffer + repairs;
   const roi      = maxOffer > 0 && totalIn > 0 ? profit / totalIn * 100 : 0;
-  const res = { maxOffer, closing, holding, spread, profit, roi, noOffer: maxOffer <= 0,
-                ask: ask || 0, askDiff: null, askProfit: null, askRoi: null };
+  const margin   = profit / arv * 100;                   // profit as % of sale price
+  const res = { maxOffer, closing, holding, spread, profit, roi, margin, noOffer: maxOffer <= 0,
+                ask: ask || 0, askDiff: null, askProfit: null, askRoi: null, askMargin: null };
   if (ask > 0) {
     res.askDiff   = maxOffer - ask;                     // + means asking is under your max
     res.askProfit = arv - ask - repairs - closing - holding;
     res.askRoi    = (ask + repairs) > 0 ? res.askProfit / (ask + repairs) * 100 : 0;
+    res.askMargin = res.askProfit / arv * 100;
   }
   return res;
 }
@@ -366,7 +368,7 @@ function calcSell(buy, materials) {
   if (!buy) return null;
   const allIn = buy + materials;
   const keep  = 1 - RATES.closing - RATES.holding;      // share of the sale you keep
-  const priceFor = function(p) { return allIn * (1 + p) / keep; };
+  const priceFor = function(p) { return allIn / (keep - p); };   // profit = p × sale price
   return { allIn, breakEven: priceFor(0), sell20: priceFor(0.20), sell30: priceFor(0.30), sell40: priceFor(0.40) };
 }
 
@@ -376,8 +378,9 @@ function calcBudget(buy, sale, pct) {
   const closing = sale * RATES.closing, holding = sale * RATES.holding;
   const spread  = sale - buy;
   const net     = sale - closing - holding;              // what you keep from the sale
-  const maxMat  = net / (1 + p) - buy;                   // profit = p × (buy + materials)
-  const profit  = maxMat > 0 ? p * (buy + maxMat) : net - buy;
+  const target  = sale * p;                              // profit = p × sale price
+  const maxMat  = net - target - buy;
+  const profit  = maxMat > 0 ? target : net - buy;
   return { spread, closing, holding, profit, maxMat };
 }
 // ── CALC-END ───────────────────────────────────────────────────────
@@ -404,13 +407,14 @@ const INFO = {
   closing:    { title:'Closing Costs (6%)', text:'Agent commissions and closing fees when you sell. Figured as 6% of the sale price.' },
   holding:    { title:'Holding Costs (3%)', text:'Taxes, insurance, utilities and loan interest while you own it. Figured as 3% of the sale price. The longer the job takes, the higher this gets.' },
   profit:     { title:'Profit at Max Offer', text:'What you take home if you buy at your Max Offer, after repairs, closing and holding. With the 70% rule this is always about 21% of ARV. Enter an Asking Price to see your profit at their price.' },
-  roi:        { title:'Return on Investment (ROI)', text:'Profit as a percentage of the money you put in (purchase + repairs). A good flip targets 20–30%+. Below 15% may not justify the risk.' },
+  roi:        { title:'Return on Investment (ROI)', text:'Profit as a percentage of the money you put in (purchase + repairs). Shown as extra info; the main Profit % is on the sale price.' },
+  margin:     { title:'Profit % of Sale Price', text:'Profit divided by the sale price (ARV). This is the same Profit % the Sell Price and Repair Budget tabs use. With the 70% rule it is about 21%.' },
   buyPrice:   { title:'Purchase Price', text:'What you paid for the property, before any renovation work.' },
   materials:  { title:'Labor & Materials', text:'Total renovation spend, from demo to finishing touches.' },
   breakEven:  { title:'Break-Even Sale Price', text:'The lowest price that gets your money back after closing (6%) and holding (3%) costs. Selling below this loses money.' },
-  sell20:     { title:'Sale Price for 20% Profit', text:'List at this price to make 20% on the money you put in (purchase + labor & materials), after closing and holding costs.' },
-  sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot: 30% on the money you put in, after all costs. It leaves room for surprises.' },
-  sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target: 40% on the money you put in. Possible in strong markets or with low repair costs.' },
+  sell20:     { title:'Sale Price for 20% Profit', text:'List at this price so your profit is 20% of the sale price, after closing and holding costs.' },
+  sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot: profit is 30% of the sale price, after all costs. It leaves room for surprises.' },
+  sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target: profit is 40% of the sale price. Possible in strong markets or with low repair costs.' },
   salePrice:  { title:'Sale Price After Repairs', text:'What you expect to sell for. The higher this is compared to your purchase price, the more you can spend on labor and materials.' },
   maxMat:     { title:'Labor & Materials Budget', text:'The most you can spend fixing the house and still make your target profit. Every dollar over comes out of your profit.' },
   profit_b:   { title:'Your Profit', text:'What you take home after buying, renovating, closing and holding, if you spend the full material budget.' },
@@ -445,7 +449,7 @@ const FLIP_STRIPS = [
   {key:'closing',    label:'Closing',   color:'#B8435E', type:'spend'},
   {key:'holding',    label:'Holding',   color:'#3F7FB0', type:'spend'},
   {key:'profit',     label:'Profit',    color:'#1F7A3D', type:'earn'},
-  {key:'roi',        label:'ROI',       color:'#6E8F2B', type:'earn'},
+  {key:'margin',     label:'Profit %',  color:'#6E8F2B', type:'earn'},
 ];
 const SELL_STRIPS = [
   {key:'buyPrice',  label:'Paid',       color:'#C4623E', type:'spend'},
@@ -472,7 +476,7 @@ function getStripVal(key) {
   const r = state.result;
   if (INPUTS[state.mode].indexOf(key) >= 0) { const v = num(state[key]); return v ? fmt(v) : null; }
   if (!r || r[key] === undefined || r[key] === null) return null;
-  if (key === 'roi') return Math.round(r.roi) + '%';
+  if (key === 'roi' || key === 'margin') return Math.round(r[key]) + '%';
   return fmt(r[key]);
 }
 
@@ -490,6 +494,7 @@ function getHero(key) {
     holding:    {label:'Holding Costs (3%)',       val:r?r.holding:0,          tone:'bad'},
     profit:     {label:state.mode==='flip'?'Profit at Max Offer':'Your Profit', val:r?r.profit:0, tone:r?good(r.profit):'ink'},
     roi:        {label:'Return on Investment',     val:r?r.roi:0,              tone:r?good(r.roi):'ink', isPct:true},
+    margin:     {label:'Profit % of Sale Price',   val:r?r.margin:0,           tone:r?good(r.margin):'ink', isPct:true},
     buyPrice:   {label:'Purchase Price',           val:num(state.buyPrice),    tone:'ink'},
     materials:  {label:'Labor & Materials',        val:num(state.materials),   tone:'ink'},
     breakEven:  {label:'Break-Even Sale',          val:r?r.breakEven:0,        tone:'ink'},
@@ -565,13 +570,14 @@ function render() {
         const main = works
           ? 'Works — asking is ' + fmt(r.askDiff) + ' under your max offer'
           : 'Tough — asking is ' + fmt(-r.askDiff) + ' over your max offer';
-        const sub = 'If you pay their ' + fmt(r.ask) + ': profit ' + fmtFull(r.askProfit) + ' (' + Math.round(r.askRoi) + '% ROI).'
+        const sub = 'If you pay their ' + fmt(r.ask) + ': profit ' + fmtFull(r.askProfit) + ' (' + Math.round(r.askMargin) + '% of sale, ' + Math.round(r.askRoi) + '% ROI).'
           + (works ? '' : ' Negotiate down to ' + fmt(r.maxOffer) + ' or less.');
         resultsEl.appendChild(verdictBox(works, 'Deal check', main, sub));
       }
       items = [
         {label:'Max Offer',         val:fmt(r.maxOffer), tone:r.maxOffer>0?'ink':'bad'},
         {label:'Profit at Max Offer', val:fmt(r.profit), tone:r.profit>=0?'good':'bad'},
+        {label:'Profit % of Sale',  val:Math.round(r.margin)+'%', tone:r.margin>=0?'good':'bad'},
         {label:'ROI',               val:Math.round(r.roi)+'%', tone:r.roi>=0?'good':'bad'},
       ];
     } else if (state.mode === 'sell') {
@@ -631,7 +637,7 @@ function budgetBreakdown(r) {
   d.innerHTML = '<div class="bd-title">How we got your budget</div>'
     + rows.map(function(x){ return '<div class="bd-row ' + x[0] + '"><span>' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></div>'; }).join('')
     + (ok ? '<div class="bd-row total"><span>= You can spend on labor &amp; materials</span><span class="tone-good">' + esc(fmtFull(r.maxMat)) + '</span></div>'
-          + '<div class="bd-note">Your ' + state.profitPct + '% profit is on all the money you put in: ' + esc(fmtFull(buy)) + ' paid + ' + esc(fmtFull(r.maxMat)) + ' labor &amp; materials.</div>'
+          + '<div class="bd-note">Your profit is ' + state.profitPct + '% of the ' + esc(fmtFull(sale)) + ' sale price.</div>'
           : '<div class="bd-row total"><span>= Left before any repairs</span><span class="tone-bad">' + esc(fmtFull(r.profit)) + '</span></div>');
   return d;
 }
