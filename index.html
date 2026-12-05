@@ -2,151 +2,179 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#F7F4EE"/>
   <title>FlipCalc — LUMILA Holdings</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <style>
+    :root {
+      --bg: #F7F4EE;        /* warm off-white page */
+      --card: #FFFFFF;
+      --ink: #1D1A16;       /* main text */
+      --ink-2: #5B544A;     /* secondary text (7:1 on bg) */
+      --ink-3: #8A8276;     /* hints */
+      --line: #E4DED3;
+      --gold: #8F6209;      /* brand accent, readable on light bg */
+      --gold-soft: #F6E7C2;
+      --good: #1F7A3D;
+      --good-bg: #E6F4EA;
+      --bad: #B42318;
+      --bad-bg: #FDECEA;
+      --dark: #2B2116;      /* buttons */
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { height: 100%; }
     body {
       min-height: 100%;
-      background: linear-gradient(180deg, #F5C01A 0%, #7A4208 100%);
-      background-attachment: fixed;
-      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      font-family: 'DM Sans', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
-      color: #fff;
+      color: var(--ink);
     }
-    button { font-family: 'DM Sans', sans-serif; border: none; cursor: pointer; }
+    button { font-family: inherit; border: none; cursor: pointer; }
 
     /* Layout */
-    #app { min-height: 100vh; display: flex; flex-direction: column; padding-right: 72px; }
+    #app { min-height: 100vh; display: flex; flex-direction: column; padding-right: 80px; }
 
     /* Header */
-    #header { display: flex; justify-content: space-between; align-items: center; padding: 22px 16px 0 22px; }
-    #brand-sub { font-size: 9px; letter-spacing: 0.28em; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-bottom: 3px; }
-    #brand { font-size: 22px; color: #fff; line-height: 1; }
-    #brand span { opacity: 0.5; }
-    #btn-reset { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; color: rgba(255,255,255,0.7); font-size: 9px; font-weight: 600; letter-spacing: 0.15em; padding: 6px 14px; display: none; }
+    #header { display: flex; justify-content: space-between; align-items: center; padding: 20px 14px 0 20px; gap: 8px; }
+    #brand-sub { font-size: 10px; letter-spacing: 0.2em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 3px; font-weight: 600; }
+    #brand { font-size: 24px; color: var(--ink); line-height: 1; font-weight: 800; }
+    #brand span { color: var(--gold); }
+    #header-btns { display: flex; gap: 6px; }
+    .pill { background: var(--card); border: 1px solid var(--line); border-radius: 20px; color: var(--ink); font-size: 12px; font-weight: 600; padding: 7px 12px; }
+    #btn-reset { display: none; }
 
     /* Tabs */
-    #tabs { display: flex; gap: 6px; padding: 12px 16px 0 22px; }
-    .tab { flex: 1; padding: 9px 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; color: rgba(255,255,255,0.5); font-size: 9px; font-weight: 400; letter-spacing: 0.04em; }
-    .tab.active { background: rgba(0,0,0,0.3); border-color: rgba(0,0,0,0.4); color: #fff; font-weight: 600; }
+    #tabs { display: flex; gap: 6px; padding: 14px 14px 0 20px; }
+    .tab { flex: 1; padding: 10px 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+    .tab.active { background: var(--dark); border-color: var(--dark); color: #fff; }
 
     /* Hero */
-    #hero { padding: 18px 16px 0 22px; }
-    #hero-label { font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-bottom: 4px; font-weight: 500; }
-    #hero-value { font-size: 72px; color: #fff; line-height: 1; letter-spacing: -0.03em; font-weight: 800; }
-    #hero-full  { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+    #hero { padding: 18px 14px 0 20px; }
+    #hero-label { font-size: 12px; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
+    #hero-value { font-size: clamp(44px, 15vw, 64px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; color: var(--ink); }
+    #hero-full  { font-size: 15px; color: var(--ink-2); margin-top: 2px; font-weight: 500; min-height: 20px; }
+    .tone-ink  { color: var(--ink) !important; }
+    .tone-good { color: var(--good) !important; }
+    .tone-bad  { color: var(--bad) !important; }
+    .tone-gold { color: var(--gold) !important; }
 
     /* Fields */
-    #fields { padding: 18px 16px 0 22px; display: flex; flex-direction: column; gap: 0; }
-    .field { padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.2); margin-bottom: 2px; cursor: pointer; }
-    .field-label { font-size: 9px; letter-spacing: 0.2em; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-bottom: 5px; font-weight: 500; }
-    .field.active .field-label { color: #fff; }
-    .field-value { font-size: 28px; font-weight: 700; color: rgba(255,255,255,0.35); min-height: 34px; }
-    .field.active .field-value { color: #fff; }
-    .field-placeholder { font-size: 17px; color: rgba(255,255,255,0.22); font-weight: 400; }
-    .field-spacer { margin-top: 10px; }
+    #fields { padding: 16px 14px 0 20px; }
+    .field { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+    .field-label { font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
+    .field-value { font-size: 24px; font-weight: 700; color: var(--ink); min-height: 30px; }
+    .field.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+    .field-placeholder { font-size: 16px; color: var(--ink-3); font-weight: 500; }
 
     /* Reno */
-    #reno-wrap { margin: 14px 0; }
-    #reno-label { font-size: 8px; letter-spacing: 0.22em; color: rgba(255,255,255,0.35); text-transform: uppercase; margin-bottom: 10px; }
-    #reno-btns  { display: flex; gap: 7px; }
-    .reno-btn { flex: 1; padding: 10px 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; text-align: center; }
-    .reno-btn.active { background: rgba(0,0,0,0.3); border-color: rgba(0,0,0,0.4); }
-    .reno-btn .rn  { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.6); }
-    .reno-btn .rp  { font-size: 7px; color: rgba(255,255,255,0.3); margin-top: 3px; }
-    .reno-btn.active .rn { color: #fff; }
-    .reno-btn.active .rp { color: rgba(255,255,255,0.5); }
-    #reno-info { font-size: 8px; color: rgba(255,255,255,0.4); margin-top: 7px; letter-spacing: 0.1em; display: none; }
+    #reno-wrap { margin: 6px 0 12px; }
+    #reno-label { font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+    #reno-btns  { display: flex; gap: 6px; }
+    .reno-btn { flex: 1; padding: 10px 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+    .reno-btn.active { background: var(--gold-soft); border-color: var(--gold); }
+    .reno-btn .rn  { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .reno-btn .rp  { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+    #reno-info { font-size: 13px; color: var(--ink-2); margin-top: 8px; display: none; }
 
     /* Slider */
-    #slider-wrap { margin-top: 6px; }
-    #slider-row  { display: flex; justify-content: space-between; margin-bottom: 8px; }
-    #slider-lbl  { font-size: 9px; letter-spacing: 0.18em; color: rgba(255,255,255,0.4); text-transform: uppercase; }
-    #slider-val  { font-size: 16px; font-weight: 700; color: #fff; }
-    #profit-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; outline: none; }
-    #profit-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,0.9); cursor: pointer; }
+    #slider-wrap { margin-top: 6px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    #slider-row  { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    #slider-lbl  { font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; font-weight: 700; }
+    #slider-val  { font-size: 20px; font-weight: 800; color: var(--ink); }
+    #slider-note { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+    #profit-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; outline: none; }
+    #profit-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--dark); cursor: pointer; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+    #profit-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--dark); cursor: pointer; border: 3px solid #fff; }
 
     /* Calculate */
-    #calc-wrap { padding: 18px 16px 0 22px; }
-    #btn-calc { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(0,0,0,0.3); border-radius: 16px; font-size: 13px; font-weight: 600; color: #fff; letter-spacing: 0.2em; padding: 16px 0; text-transform: uppercase; }
-    #btn-calc:active { transform: scale(0.97); }
+    #calc-wrap { padding: 12px 14px 0 20px; }
+    #btn-calc { width: 100%; background: var(--dark); border-radius: 14px; font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.08em; padding: 16px 0; text-transform: uppercase; }
+    #btn-calc:active { transform: scale(0.98); }
+    #btn-calc.shake { animation: shake 0.4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
 
     /* Results */
-    #results { display: none; flex-wrap: wrap; gap: 18px; padding: 18px 16px 28px 22px; }
-    .result-item {}
-    .result-label { font-size: 8px; letter-spacing: 0.18em; color: rgba(255,255,255,0.4); margin-bottom: 3px; text-transform: uppercase; }
-    .result-value { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    #results { display: none; flex-wrap: wrap; gap: 10px; padding: 14px 14px 12px 20px; }
+    .result-item { flex: 1 1 40%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .result-label { font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); margin-bottom: 2px; text-transform: uppercase; font-weight: 700; }
+    .result-value { font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); }
+    .verdict { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid; }
+    .verdict.good { background: var(--good-bg); border-color: #B7DFC3; }
+    .verdict.bad  { background: var(--bad-bg);  border-color: #F4C1BB; }
+    .verdict-title { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-2); margin-bottom: 4px; font-weight: 700; text-transform: uppercase; }
+    .verdict-main { font-size: 17px; font-weight: 800; line-height: 1.3; }
+    .verdict.good .verdict-main { color: var(--good); }
+    .verdict.bad  .verdict-main { color: var(--bad); }
+    .verdict-sub { font-size: 14px; color: var(--ink); margin-top: 6px; line-height: 1.4; }
 
-    /* Strips */
-    #strips { position: fixed; right: 0; top: 0; height: 100vh; display: flex; flex-direction: column; width: 68px; }
-    .strip { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; cursor: pointer; border-top: 1px solid rgba(0,0,0,0.06); transition: opacity 0.15s, box-shadow 0.15s; background: rgba(255,255,255,0.82); opacity: 0.55; border-left: 4px solid transparent; }
+    /* Strips (right-hand summary column) */
+    #strips { position: fixed; right: 0; top: 0; height: 100vh; display: flex; flex-direction: column; width: 76px; background: var(--card); border-left: 1px solid var(--line); }
+    .strip { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 4px; cursor: pointer; border-top: 1px solid var(--line); border-left: 4px solid transparent; }
     .strip:first-child { border-top: none; }
-    .strip.has-val { opacity: 0.92; }
-    .strip.active  { opacity: 1; background: rgba(255,255,255,0.97); box-shadow: inset -4px 0 0 rgba(0,0,0,0.08); }
-    .strip-label { font-size: 7px; font-weight: 700; letter-spacing: 0.08em; color: rgba(0,0,0,0.4); text-transform: uppercase; text-align: center; line-height: 1.2; }
-    .strip-value { font-size: 13px; font-weight: 900; color: #1A0E00; text-align: center; line-height: 1; }
-    .strip-value.earn  { color: #C4962A; }
-    .strip-value.spend { color: #CC2200; }
-    .strip-value.info  { color: #1A0E00; }
+    .strip.active  { background: var(--gold-soft); }
+    .strip-label { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-2); text-transform: uppercase; text-align: center; line-height: 1.15; }
+    .strip-value { font-size: 14px; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.1; }
+    .strip-value.empty { color: var(--ink-3); font-weight: 600; }
+    .strip-value.earn  { color: var(--good); }
+    .strip-value.spend { color: var(--bad); }
 
     /* Keypad */
-    #keypad { display: none; position: fixed; bottom: 14px; left: 14px; width: calc(100% - 96px); background: rgba(0,0,0,0.6); border-radius: 18px; border: 1px solid rgba(255,255,255,0.15); padding: 6px 8px 8px; z-index: 100; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    #keypad { display: none; position: fixed; bottom: 12px; left: 12px; width: calc(100% - 104px); background: var(--card); border-radius: 18px; border: 1px solid var(--line); padding: 8px; z-index: 100; box-shadow: 0 8px 30px rgba(43,33,22,0.25); }
     #keypad.open { display: block; }
+    #kp-field { font-size: 12px; color: var(--ink-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 4px 6px; }
     #kp-top { display: flex; gap: 6px; margin-bottom: 6px; }
-    #btn-k    { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; padding: 7px 0; }
-    #btn-done { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 7px 16px; }
-    #kp-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
-    .kp-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.1); border-radius: 9px; color: #fff; font-size: 18px; font-weight: 600; padding: 10px 0; }
-    .kp-btn.action { background: rgba(255,255,255,0.06); color: #FF5C5C; }
-    .kp-btn.back   { background: rgba(255,255,255,0.06); color: #aaa; font-size: 15px; }
-    .kp-btn:active { background: rgba(255,255,255,0.28); }
+    #btn-k    { flex: 1; background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px; color: var(--ink); font-size: 14px; font-weight: 700; padding: 9px 0; }
+    #btn-done { background: var(--dark); border-radius: 10px; color: #fff; font-size: 14px; font-weight: 700; padding: 9px 18px; }
+    #kp-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+    .kp-btn { background: #F1ECE3; border-radius: 10px; color: var(--ink); font-size: 22px; font-weight: 600; padding: 11px 0; }
+    .kp-btn.action { color: var(--bad); font-size: 15px; font-weight: 700; }
+    .kp-btn.back   { color: var(--ink-2); font-size: 20px; }
+    .kp-btn:active { background: #E2DACB; }
 
     /* Save button */
-    #btn-save { width:100%; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; color:#fff; font-size:12px; font-weight:600; padding:12px 0; letter-spacing:0.06em; }
-    #btn-save:active { background:rgba(255,255,255,0.22); }
-
-    /* History button in header */
-    #btn-history { background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.25); border-radius:20px; color:rgba(255,255,255,0.7); font-size:9px; font-weight:600; letter-spacing:0.15em; padding:6px 14px; margin-left:8px; }
+    #btn-save { width:100%; background: var(--card); border:1px solid var(--line); border-radius:12px; color: var(--ink); font-size:15px; font-weight:700; padding:13px 0; }
+    #btn-save:active { background: #F1ECE3; }
 
     /* History overlay + panel */
-    #history-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; }
+    #history-overlay { display:none; position:fixed; inset:0; background:rgba(29,26,22,0.45); z-index:200; }
     #history-overlay.open { display:block; }
-    #history-panel { display:none; position:fixed; bottom:0; left:0; right:0; background:linear-gradient(180deg,#2A1A00 0%,#1A0E00 100%); border-radius:24px 24px 0 0; z-index:201; max-height:75vh; overflow-y:auto; padding-bottom:32px; transform:translateY(100%); transition:transform 0.3s cubic-bezier(.22,.68,0,1.2); }
-    #history-panel.open { display:block; transform:translateY(0); }
-    #history-header { display:flex; justify-content:space-between; align-items:center; padding:20px 22px 16px; border-bottom:1px solid rgba(255,255,255,0.08); }
-    #history-title { font-size:16px; font-weight:700; color:#fff; letter-spacing:-0.01em; }
-    #btn-close-history { background:rgba(255,255,255,0.08); border:none; border-radius:50%; color:rgba(255,255,255,0.5); font-size:14px; width:30px; height:30px; }
-    #history-list { padding:12px 0; }
-    .history-item { display:flex; justify-content:space-between; align-items:center; padding:14px 22px; border-bottom:1px solid rgba(255,255,255,0.06); cursor:pointer; }
-    .history-item:active { background:rgba(255,255,255,0.05); }
-    .history-item-left {}
-    .history-item-name { font-size:14px; font-weight:700; color:#fff; margin-bottom:3px; }
-    .history-item-meta { font-size:10px; color:rgba(255,255,255,0.4); letter-spacing:0.06em; }
+    #history-panel { display:none; position:fixed; bottom:0; left:0; right:0; background: var(--bg); border-radius:22px 22px 0 0; z-index:201; max-height:75vh; overflow-y:auto; padding-bottom:32px; }
+    #history-panel.open { display:block; }
+    #history-header { display:flex; justify-content:space-between; align-items:center; padding:18px 20px 14px; border-bottom:1px solid var(--line); }
+    #history-title { font-size:18px; font-weight:800; color: var(--ink); }
+    #btn-close-history { background: var(--card); border:1px solid var(--line); border-radius:50%; color: var(--ink); font-size:15px; width:34px; height:34px; }
+    #history-list { padding:6px 0; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); cursor:pointer; gap: 8px; }
+    .history-item:active { background: #F1ECE3; }
+    .history-item-left { flex: 1; min-width: 0; }
+    .history-item-name { font-size:16px; font-weight:700; color: var(--ink); margin-bottom:2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item-meta { font-size:12px; color: var(--ink-2); }
     .history-item-right { text-align:right; }
-    .history-item-offer { font-size:18px; font-weight:800; color:#C4962A; }
-    .history-item-profit { font-size:10px; color:rgba(255,255,255,0.5); margin-top:2px; }
-    .history-item-del { background:none; border:none; color:rgba(255,100,100,0.4); font-size:16px; padding:4px 8px; margin-left:8px; }
-    #history-empty { text-align:center; color:rgba(255,255,255,0.3); font-size:13px; line-height:1.8; padding:40px 22px; display:none; }
+    .history-item-offer { font-size:18px; font-weight:800; color: var(--ink); }
+    .history-item-profit { font-size:12px; margin-top:2px; font-weight: 600; }
+    .history-item-del { background:none; border:none; font-size:18px; padding:4px 6px; }
+    #history-empty { text-align:center; color: var(--ink-2); font-size:15px; line-height:1.7; padding:40px 20px; display:none; }
 
     /* Name prompt */
-    #name-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:300; }
+    #name-overlay { display:none; position:fixed; inset:0; background:rgba(29,26,22,0.45); z-index:300; }
     #name-overlay.open { display:block; }
-    #name-prompt { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#2A1A00; border:1px solid rgba(255,255,255,0.15); border-radius:20px; padding:24px 22px; z-index:301; width:calc(100% - 48px); max-width:360px; }
+    #name-prompt { display:none; position:fixed; top:40%; left:50%; transform:translate(-50%,-50%); background: var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 20px; z-index:301; width:calc(100% - 48px); max-width:360px; }
     #name-prompt.open { display:block; }
-    #name-title { font-size:16px; font-weight:700; color:#fff; margin-bottom:16px; }
-    #name-input { width:100%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:12px; color:#fff; font-size:16px; font-family:'DM Sans',sans-serif; padding:12px 14px; outline:none; margin-bottom:14px; }
-    #name-input::placeholder { color:rgba(255,255,255,0.3); }
+    #name-title { font-size:18px; font-weight:800; color: var(--ink); margin-bottom:14px; }
+    #name-input { width:100%; background: var(--bg); border:1px solid var(--line); border-radius:12px; color: var(--ink); font-size:16px; font-family:inherit; padding:12px 14px; outline:none; margin-bottom:14px; }
+    #name-input:focus { border-color: var(--gold); }
     #name-btns { display:flex; gap:10px; }
-    #btn-name-cancel { flex:1; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:rgba(255,255,255,0.6); font-size:13px; font-weight:600; padding:12px 0; }
-    #btn-name-save { flex:2; background:#C4962A; border:none; border-radius:12px; color:#fff; font-size:13px; font-weight:700; padding:12px 0; }
-    #info-panel { margin: 0 22px 24px; padding: 14px 16px; background: rgba(0,0,0,0.25); border-radius: 14px; border: 1px solid rgba(255,255,255,0.15); min-height: 64px; display: none; }
+    #btn-name-cancel { flex:1; background: var(--card); border:1px solid var(--line); border-radius:12px; color: var(--ink); font-size:15px; font-weight:600; padding:12px 0; }
+    #btn-name-save { flex:2; background: var(--dark); border-radius:12px; color:#fff; font-size:15px; font-weight:700; padding:12px 0; }
+
+    /* Info panel */
+    #info-panel { margin: 4px 14px 24px 20px; padding: 14px 16px; background: var(--card); border-radius: 12px; border: 1px solid var(--line); display: none; }
     #info-panel.visible { display: block; }
-    #info-title { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-bottom: 5px; }
-    #info-text  { font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.85); line-height: 1.5; }
+    #info-title { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+    #info-text  { font-size: 15px; color: var(--ink); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -157,8 +185,10 @@
       <div id="brand-sub">Lumila Holdings</div>
       <div id="brand">Flip<span>Calc</span></div>
     </div>
-    <button id="btn-reset">RESET</button>
-    <button id="btn-history" title="Saved Deals">SAVED</button>
+    <div id="header-btns">
+      <button id="btn-reset" class="pill">Reset</button>
+      <button id="btn-history" class="pill" title="Saved Deals">Saved</button>
+    </div>
   </div>
 
   <div id="tabs">
@@ -181,8 +211,8 @@
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
       <div class="field" data-field="askingPrice">
-        <div class="field-label">Asking Price — What they want</div>
-        <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
+        <div class="field-label">Asking Price — what they want</div>
+        <div class="field-value"><span class="field-placeholder">tap to enter (optional)</span></div>
       </div>
       <div id="reno-wrap">
         <div id="reno-label">Renovation Type</div>
@@ -194,18 +224,17 @@
         <div id="reno-info"></div>
       </div>
       <div class="field" data-field="repairs">
-        <div class="field-label">Repairs — Estimated cost</div>
+        <div class="field-label">Repairs — estimated cost</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
     </div>
 
     <!-- Sell mode -->
-    <div id="sell-fields" style="display:none; flex-direction:column; gap:0;">
+    <div id="sell-fields" style="display:none;">
       <div class="field active" data-field="buyPrice">
         <div class="field-label">I Paid</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
-      <div class="field-spacer"></div>
       <div class="field" data-field="materials">
         <div class="field-label">Labor &amp; Materials</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
@@ -213,12 +242,11 @@
     </div>
 
     <!-- Budget mode -->
-    <div id="budget-fields" style="display:none; flex-direction:column; gap:0;">
-      <div class="field active" data-field="budgetBuy">
+    <div id="budget-fields" style="display:none;">
+      <div class="field active" data-field="buyPrice">
         <div class="field-label">I Paid</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
       </div>
-      <div class="field-spacer"></div>
       <div class="field" data-field="salePrice">
         <div class="field-label">I Can Sell For</div>
         <div class="field-value"><span class="field-placeholder">tap to enter</span></div>
@@ -228,7 +256,8 @@
           <div id="slider-lbl">Target Profit</div>
           <div id="slider-val">15%</div>
         </div>
-        <input type="range" id="profit-slider" min="5" max="40" step="1" value="15"/>
+        <input type="range" id="profit-slider" min="5" max="40" step="1" value="15" aria-label="Target profit percent"/>
+        <div id="slider-note">Profit on the money you put in (purchase + labor &amp; materials)</div>
       </div>
     </div>
   </div>
@@ -238,7 +267,7 @@
   </div>
 
   <div id="results"></div>
-  <div id="save-wrap" style="display:none; padding: 0 22px 4px;">
+  <div id="save-wrap" style="display:none; padding: 0 14px 10px 20px;">
     <button id="btn-save">💾 &nbsp;Save this Deal</button>
   </div>
   <div id="info-panel">
@@ -252,6 +281,7 @@
 
 <!-- Keypad -->
 <div id="keypad">
+  <div id="kp-field"></div>
   <div id="kp-top">
     <button id="btn-k">× 1,000 (K)</button>
     <button id="btn-done">Done</button>
@@ -295,133 +325,172 @@
 </div>
 
 <script>
-// ── State ─────────────────────────────────────────────────────────
+// ── CALC-START: the flip math (pure functions, no screen code) ─────
+// Javier's rules: 70% rule, closing 6% and holding 3% of the sale price,
+// renovation % of ARV. Profit % everywhere = profit ÷ money you put in
+// (purchase + repairs / labor & materials).
+const RATES = { rule: 0.70, closing: 0.06, holding: 0.03 };
+
+function calcFlip(arv, repairs, ask) {
+  if (!arv) return null;
+  const closing  = arv * RATES.closing;
+  const holding  = arv * RATES.holding;
+  const maxOffer = arv * RATES.rule - repairs;          // 70% rule
+  const spread   = arv - maxOffer - repairs;            // gross spread at max offer
+  const profit   = spread - closing - holding;          // profit if you buy at max offer
+  const totalIn  = maxOffer + repairs;
+  const roi      = maxOffer > 0 && totalIn > 0 ? profit / totalIn * 100 : 0;
+  const res = { maxOffer, closing, holding, spread, profit, roi, noOffer: maxOffer <= 0,
+                ask: ask || 0, askDiff: null, askProfit: null, askRoi: null };
+  if (ask > 0) {
+    res.askDiff   = maxOffer - ask;                     // + means asking is under your max
+    res.askProfit = arv - ask - repairs - closing - holding;
+    res.askRoi    = (ask + repairs) > 0 ? res.askProfit / (ask + repairs) * 100 : 0;
+  }
+  return res;
+}
+
+function calcSell(buy, materials) {
+  if (!buy) return null;
+  const allIn = buy + materials;
+  const keep  = 1 - RATES.closing - RATES.holding;      // share of the sale you keep
+  const priceFor = function(p) { return allIn * (1 + p) / keep; };
+  return { allIn, breakEven: priceFor(0), sell20: priceFor(0.20), sell30: priceFor(0.30), sell40: priceFor(0.40) };
+}
+
+function calcBudget(buy, sale, pct) {
+  if (!buy || !sale) return null;
+  const p = pct / 100;
+  const closing = sale * RATES.closing, holding = sale * RATES.holding;
+  const spread  = sale - buy;
+  const net     = sale - closing - holding;              // what you keep from the sale
+  const maxMat  = net / (1 + p) - buy;                   // profit = p × (buy + materials)
+  const profit  = maxMat > 0 ? p * (buy + maxMat) : net - buy;
+  return { spread, closing, holding, profit, maxMat };
+}
+// ── CALC-END ───────────────────────────────────────────────────────
+
+const INPUTS = { flip: ['arv','askingPrice','repairs'], sell: ['buyPrice','materials'], budget: ['buyPrice','salePrice'] };
+
 const state = {
   mode: 'flip',
-  active: 'arv',
-  arv: '', repairs: '', askingPrice: '', buyPrice: '', materials: '', budgetBuy: '', salePrice: '',
+  active: 'arv',     // what the big number shows
+  editing: null,     // which field the keypad types into
+  arv: '', repairs: '', askingPrice: '', buyPrice: '', materials: '', salePrice: '',
   profitPct: 15,
+  reno: null, repairsFromReno: false,
   result: null,
-  reno: null,
   hasCalculated: false,
 };
 
-const GOLD = '#C4962A', RED = '#FF5C5C';
-
 const INFO = {
-  arv:        { title:'After Repair Value (ARV)', text:'What the property will sell for after all renovations are complete. This is your target sale price — estimate it by looking at similar sold homes nearby.' },
-  askingPrice:{ title:'Asking Price', text:'The price the seller is listing the property for. Compare this to your Max Offer — if the asking price is higher, you need to negotiate down.' },
-  repairs:    { title:'Repair Cost', text:'Total cost of all labor and materials to renovate the property. Be realistic — underestimating repairs is the #1 mistake in flipping.' },
-  maxOffer:   { title:'Max Offer — 70% Rule', text:'The maximum you should pay for this property. Formula: ARV × 70% − Repairs. Never go above this number or your margin disappears.' },
-  spread:     { title:'Gross Spread', text:'The raw difference between what you sell for and what you paid plus repairs. This is before selling costs — your spread must be large enough to cover closing and holding.' },
-  closing:    { title:'Closing Costs (6% of ARV)', text:'Agent commissions and closing fees paid when you sell the property. Typically 5–6% of the sale price. Always factor this in before making an offer.' },
-  holding:    { title:'Holding Costs (3% of ARV)', text:'Monthly costs while you own the property: property taxes, insurance, utilities, and loan interest. The longer the renovation takes, the higher this gets.' },
-  profit:     { title:'Real Profit', text:'Your actual take-home after every cost — purchase, repairs, closing, and holding. This is the real number. Make sure it justifies the risk and effort.' },
-  roi:        { title:'Return on Investment (ROI)', text:'Your profit as a percentage of your total money invested. A good flip typically targets 20–30%+ ROI. Below 15% may not justify the risk.' },
-  buyPrice:   { title:'Purchase Price', text:'What you paid for the property. This is your starting cost before any renovation work begins.' },
-  materials:  { title:'Labor & Materials', text:'Total renovation spend — everything from demo to finishing touches. Track this closely against your budget during the project.' },
-  breakEven:  { title:'Break-Even Sale Price', text:'The minimum price you need to sell for just to recover your costs, including closing fees. Selling below this means losing money.' },
-  sell20:     { title:'Sale Price for 20% Profit', text:'What you need to list at to walk away with a 20% profit on your total investment after all costs. A solid baseline target.' },
-  sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot target. Aim here — it covers unexpected costs and gives you a strong return on the deal.' },
-  sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target. Achievable in strong markets or with low repair costs. If the market supports it, push for this price.' },
-  salePrice:  { title:'Target Sale Price', text:'What you expect to sell the property for. The higher this is vs your purchase price, the more budget you have for materials.' },
-  maxMat:     { title:'Max Material Budget', text:'The maximum you can spend on labor and materials while still hitting your profit target. Stay under this number — every dollar over comes out of your profit.' },
-  profit_b:   { title:'Your Profit', text:'What you take home after buying, renovating, closing, and holding costs. Your profit target determines how tight your material budget is.' },
-  spread_b:   { title:'Gross Spread', text:'The difference between your sale price and purchase price before any costs. This is the total pool of money you have to work with.' },
+  arv:        { title:'After Repair Value (ARV)', text:'What the property will sell for after all renovations are complete. Estimate it from similar sold homes nearby.' },
+  askingPrice:{ title:'Asking Price', text:'What the seller wants. FlipCalc compares it to your Max Offer and shows what you would make if you paid it.' },
+  repairs:    { title:'Repair Cost', text:'Total labor and materials to renovate. Tap a Renovation Type to fill a quick estimate, or type your own number. Underestimating repairs is the #1 mistake in flipping.' },
+  maxOffer:   { title:'Max Offer — 70% Rule', text:'The most you should pay. Formula: ARV × 70% − Repairs. Never go above this number or your margin disappears.' },
+  spread:     { title:'Gross Spread', text:'Sale price minus purchase and repairs, before selling costs. At your max offer this is always 30% of ARV.' },
+  closing:    { title:'Closing Costs (6%)', text:'Agent commissions and closing fees when you sell. Figured as 6% of the sale price.' },
+  holding:    { title:'Holding Costs (3%)', text:'Taxes, insurance, utilities and loan interest while you own it. Figured as 3% of the sale price. The longer the job takes, the higher this gets.' },
+  profit:     { title:'Profit at Max Offer', text:'What you take home if you buy at your Max Offer, after repairs, closing and holding. With the 70% rule this is always about 21% of ARV. Enter an Asking Price to see your profit at their price.' },
+  roi:        { title:'Return on Investment (ROI)', text:'Profit as a percentage of the money you put in (purchase + repairs). A good flip targets 20–30%+. Below 15% may not justify the risk.' },
+  buyPrice:   { title:'Purchase Price', text:'What you paid for the property, before any renovation work.' },
+  materials:  { title:'Labor & Materials', text:'Total renovation spend, from demo to finishing touches.' },
+  breakEven:  { title:'Break-Even Sale Price', text:'The lowest price that gets your money back after closing (6%) and holding (3%) costs. Selling below this loses money.' },
+  sell20:     { title:'Sale Price for 20% Profit', text:'List at this price to make 20% on the money you put in (purchase + labor & materials), after closing and holding costs.' },
+  sell30:     { title:'Sale Price for 30% Profit', text:'Your sweet spot: 30% on the money you put in, after all costs. It leaves room for surprises.' },
+  sell40:     { title:'Sale Price for 40% Profit', text:'Aggressive target: 40% on the money you put in. Possible in strong markets or with low repair costs.' },
+  salePrice:  { title:'Target Sale Price', text:'What you expect to sell for. The higher this is compared to your purchase price, the more you can spend on labor and materials.' },
+  maxMat:     { title:'Max Labor & Materials', text:'The most you can spend on labor and materials and still hit your profit target. Every dollar over comes out of your profit.' },
+  profit_b:   { title:'Your Profit', text:'What you take home after buying, renovating, closing and holding, if you spend the full material budget.' },
+  spread_b:   { title:'Gross Spread', text:'Sale price minus purchase price, before any costs. This is the total pool of money you have to work with.' },
 };
 
+function trimNum(s) { return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; }
 function fmt(n) {
-  if (!n && n !== 0) return '$0';
-  const abs = Math.abs(Math.round(n)), sign = n < 0 ? '-' : '';
-  if (abs >= 1000000) return sign + '$' + (abs/1000000).toFixed(1) + 'M';
-  if (abs >= 1000)    return sign + '$' + Math.round(abs/1000) + 'K';
-  return sign + '$' + abs;
+  if (n === null || n === undefined || isNaN(n)) return '$0';
+  const abs = Math.abs(n), sign = n < 0 ? '-' : '';
+  if (abs >= 999500) return sign + '$' + trimNum((abs/1e6).toFixed(2)) + 'M';
+  if (abs >= 1000) {
+    const k = abs / 1000;
+    return sign + '$' + trimNum((Math.round(k*10)/10).toFixed(1)) + 'K';
+  }
+  return sign + '$' + Math.round(abs);
 }
 function fmtFull(n) {
-  if (!n && n !== 0) return '';
-  return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString();
+  if (n === null || n === undefined || isNaN(n)) return '';
+  return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 }
+function num(v) { return parseFloat(v) || 0; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
 // ── Strip config ─────────────────────────────────────────────────
 const FLIP_STRIPS = [
-  {key:'arv',        label:'ARV',       color:'#5CC8C8', type:'info'},
-  {key:'askingPrice',label:'ASKING',    color:'#9B8FFF', type:'info'},
-  {key:'repairs',    label:'REPAIRS',   color:'#C47EDB', type:'spend'},
-  {key:'maxOffer',   label:'MAX OFFER', color:'#F5A623', type:'info'},
-  {key:'spread',     label:'SPREAD',    color:'#F4845F', type:'info'},
-  {key:'closing',    label:'CLOSING',   color:'#E05B7A', type:'spend'},
-  {key:'holding',    label:'HOLDING',   color:'#6BAED6', type:'spend'},
-  {key:'profit',     label:'PROFIT',    color:'#5DB87A', type:'earn'},
-  {key:'roi',        label:'ROI',       color:'#A8CC5A', type:'earn'},
+  {key:'arv',        label:'ARV',       color:'#3B8C8C', type:'info'},
+  {key:'askingPrice',label:'Asking',    color:'#6B62C7', type:'info'},
+  {key:'repairs',    label:'Repairs',   color:'#9A5BB0', type:'spend'},
+  {key:'maxOffer',   label:'Max Offer', color:'#8F6209', type:'info'},
+  {key:'spread',     label:'Spread',    color:'#C4623E', type:'info'},
+  {key:'closing',    label:'Closing',   color:'#B8435E', type:'spend'},
+  {key:'holding',    label:'Holding',   color:'#3F7FB0', type:'spend'},
+  {key:'profit',     label:'Profit',    color:'#1F7A3D', type:'earn'},
+  {key:'roi',        label:'ROI',       color:'#6E8F2B', type:'earn'},
 ];
 const SELL_STRIPS = [
-  {key:'buyPrice',  label:'PAID',      color:'#F4845F', type:'spend'},
-  {key:'materials', label:'MATERIALS', color:'#C47EDB', type:'spend'},
-  {key:'breakEven', label:'BREAK EVEN',color:'#6BAED6', type:'info'},
-  {key:'sell20',    label:'SELL 20%',  color:'#5CC8C8', type:'earn'},
-  {key:'sell30',    label:'SELL 30%',  color:'#F5A623', type:'earn'},
-  {key:'sell40',    label:'SELL 40%',  color:'#5DB87A', type:'earn'},
+  {key:'buyPrice',  label:'Paid',       color:'#C4623E', type:'spend'},
+  {key:'materials', label:'Materials',  color:'#9A5BB0', type:'spend'},
+  {key:'breakEven', label:'Break Even', color:'#3F7FB0', type:'info'},
+  {key:'sell20',    label:'Sell 20%',   color:'#3B8C8C', type:'earn'},
+  {key:'sell30',    label:'Sell 30%',   color:'#8F6209', type:'earn'},
+  {key:'sell40',    label:'Sell 40%',   color:'#1F7A3D', type:'earn'},
 ];
 const BUDGET_STRIPS = [
-  {key:'buyPrice',  label:'PAID',     color:'#F4845F', type:'spend'},
-  {key:'salePrice', label:'SALE',     color:'#5CC8C8', type:'info'},
-  {key:'spread',    label:'SPREAD',   color:'#F5A623', type:'info'},
-  {key:'closing',   label:'CLOSING',  color:'#E05B7A', type:'spend'},
-  {key:'holding',   label:'HOLDING',  color:'#6BAED6', type:'spend'},
-  {key:'profit',    label:'PROFIT',   color:'#5DB87A', type:'earn'},
-  {key:'maxMat',    label:'MAX MAT.', color:'#C47EDB', type:'info'},
+  {key:'buyPrice',  label:'Paid',     color:'#C4623E', type:'spend'},
+  {key:'salePrice', label:'Sale',     color:'#3B8C8C', type:'info'},
+  {key:'spread',    label:'Spread',   color:'#8F6209', type:'info'},
+  {key:'closing',   label:'Closing',  color:'#B8435E', type:'spend'},
+  {key:'holding',   label:'Holding',  color:'#3F7FB0', type:'spend'},
+  {key:'profit',    label:'Profit',   color:'#1F7A3D', type:'earn'},
+  {key:'maxMat',    label:'Max Mat.', color:'#9A5BB0', type:'info'},
 ];
-
 function getStrips() {
   return state.mode === 'flip' ? FLIP_STRIPS : state.mode === 'sell' ? SELL_STRIPS : BUDGET_STRIPS;
 }
 
 function getStripVal(key) {
   const r = state.result;
-  if (key === 'arv')         return fmt(parseFloat(state.arv)||0);
-  if (key === 'askingPrice') return fmt(parseFloat(state.askingPrice)||0);
-  if (key === 'repairs')     return fmt(parseFloat(state.repairs)||0);
-  if (key === 'buyPrice') return fmt(parseFloat(state.mode==='budget'?state.budgetBuy:state.buyPrice)||0);
-  if (key === 'materials')return fmt(parseFloat(state.materials)||0);
-  if (key === 'salePrice')return fmt(parseFloat(state.salePrice)||0);
-  if (!r) return null;
-  if (key === 'maxOffer') return fmt(r.maxOffer);
-  if (key === 'spread')   return fmt(r.spread);
-  if (key === 'closing')  return fmt(r.closing);
-  if (key === 'holding')  return fmt(r.holding);
-  if (key === 'profit')   return fmt(r.profit);
-  if (key === 'roi')      return Math.round(r.roi) + '%';
-  if (key === 'maxMat')   return fmt(r.maxMat);
-  if (key === 'breakEven')return fmt(r.breakEven);
-  if (key === 'sell20')   return fmt(r.sell20);
-  if (key === 'sell30')   return fmt(r.sell30);
-  if (key === 'sell40')   return fmt(r.sell40);
-  return null;
+  if (INPUTS[state.mode].indexOf(key) >= 0) { const v = num(state[key]); return v ? fmt(v) : null; }
+  if (!r || r[key] === undefined || r[key] === null) return null;
+  if (key === 'roi') return Math.round(r.roi) + '%';
+  return fmt(r[key]);
 }
 
 // ── Hero config ──────────────────────────────────────────────────
 function getHero(key) {
   const r = state.result;
+  const good = function(v){ return v >= 0 ? 'good' : 'bad'; };
   const configs = {
-    arv:      {label:'After Repair Value',    val:parseFloat(state.arv)||0,     color:'rgba(255,255,255,0.95)'},
-    repairs:  {label:'Repair Cost',           val:parseFloat(state.repairs)||0, color:'rgba(255,255,255,0.95)'},
-    maxOffer: {label:'Max Offer — 70% Rule',  val:r?r.maxOffer:0,               color:'#fff'},
-    spread:   {label:'Raw Spread',            val:r?r.spread:0,                 color:'rgba(255,255,255,0.9)'},
-    closing:  {label:'Closing Costs (6%)',    val:r?r.closing:0,                color:RED},
-    holding:  {label:'Holding Costs (3%)',    val:r?r.holding:0,                color:RED},
-    profit:   {label:'Real Profit',           val:r?r.profit:0,                 color:r&&r.profit>=0?GOLD:RED},
-    roi:      {label:'Return on Investment',  val:r?r.roi:0,                    color:GOLD, isPct:true},
-    buyPrice: {label:'Purchase Price',        val:parseFloat(state.mode==='budget'?state.budgetBuy:state.buyPrice)||0, color:'rgba(255,255,255,0.95)'},
-    materials:{label:'Labor & Materials',     val:parseFloat(state.materials)||0,color:'rgba(255,255,255,0.95)'},
-    breakEven:{label:'Break-Even Sale',       val:r?r.breakEven:0,              color:'rgba(255,255,255,0.9)'},
-    sell20:   {label:'Sale at 20% Profit',    val:r?r.sell20:0,                 color:'rgba(255,255,255,0.9)'},
-    sell30:   {label:'Sale at 30% Profit',    val:r?r.sell30:0,                 color:'#fff'},
-    sell40:   {label:'Sale at 40% Profit',    val:r?r.sell40:0,                 color:GOLD},
-    salePrice:{label:'Target Sale Price',     val:parseFloat(state.salePrice)||0,color:'rgba(255,255,255,0.95)'},
-    maxMat:   {label:'Max Labor & Materials', val:r?r.maxMat:0,                 color:'rgba(255,255,255,0.95)'},
+    arv:        {label:'After Repair Value',       val:num(state.arv),         tone:'ink'},
+    askingPrice:{label:'Asking Price',             val:num(state.askingPrice), tone:'ink'},
+    repairs:    {label:'Repair Cost',              val:num(state.repairs),     tone:'ink'},
+    maxOffer:   {label:'Max Offer — 70% Rule',     val:r?r.maxOffer:0,         tone:r&&r.maxOffer<=0?'bad':'ink'},
+    spread:     {label:'Gross Spread',             val:r?r.spread:0,           tone:'ink'},
+    closing:    {label:'Closing Costs (6%)',       val:r?r.closing:0,          tone:'bad'},
+    holding:    {label:'Holding Costs (3%)',       val:r?r.holding:0,          tone:'bad'},
+    profit:     {label:state.mode==='flip'?'Profit at Max Offer':'Your Profit', val:r?r.profit:0, tone:r?good(r.profit):'ink'},
+    roi:        {label:'Return on Investment',     val:r?r.roi:0,              tone:r?good(r.roi):'ink', isPct:true},
+    buyPrice:   {label:'Purchase Price',           val:num(state.buyPrice),    tone:'ink'},
+    materials:  {label:'Labor & Materials',        val:num(state.materials),   tone:'ink'},
+    breakEven:  {label:'Break-Even Sale',          val:r?r.breakEven:0,        tone:'ink'},
+    sell20:     {label:'Sale at 20% Profit',       val:r?r.sell20:0,           tone:'ink'},
+    sell30:     {label:'Sale at 30% Profit',       val:r?r.sell30:0,           tone:'gold'},
+    sell40:     {label:'Sale at 40% Profit',       val:r?r.sell40:0,           tone:'good'},
+    salePrice:  {label:'Target Sale Price',        val:num(state.salePrice),   tone:'ink'},
+    maxMat:     {label:'Max Labor & Materials',    val:r?r.maxMat:0,           tone:r?good(r.maxMat):'ink'},
   };
-  return configs[key] || configs['arv'];
+  return configs[key] || configs[INPUTS[state.mode][0]];
 }
+
+const FIELD_NAMES = { arv:'After Repair Value', askingPrice:'Asking Price', repairs:'Repairs', buyPrice:'I Paid', materials:'Labor & Materials', salePrice:'I Can Sell For' };
 
 // ── Render ───────────────────────────────────────────────────────
 function render() {
@@ -432,83 +501,82 @@ function render() {
   document.getElementById('hero-label').textContent = hero.label;
   const hv = document.getElementById('hero-value');
   hv.textContent = hero.isPct ? Math.round(hero.val) + '%' : fmt(hero.val);
-  hv.style.color = hero.color;
-  document.getElementById('hero-full').textContent = hero.isPct ? '' : fmtFull(hero.val);
+  hv.className = 'tone-' + hero.tone;
+  document.getElementById('hero-full').textContent = hero.isPct || !hero.val ? '' : fmtFull(hero.val);
 
   // Strips
-  const strips = getStrips();
   const stripsEl = document.getElementById('strips');
   stripsEl.innerHTML = '';
-  strips.forEach(function(s) {
+  getStrips().forEach(function(s) {
     const val = getStripVal(s.key);
-    const hasVal = val && val !== '$0';
     const div = document.createElement('div');
-    div.className = 'strip' + (hasVal?' has-val':'') + (state.active===s.key?' active':'');
-    div.style.background = 'rgba(255,255,255,0.88)';
+    div.className = 'strip' + (state.active === s.key ? ' active' : '');
     div.style.borderLeftColor = s.color;
-    div.dataset.key = s.key;
-
     const lbl = document.createElement('div');
     lbl.className = 'strip-label';
     lbl.textContent = s.label;
-
-    const num = document.createElement('div');
-    num.className = 'strip-value ' + s.type;
-    num.textContent = hasVal ? val : '—';
-    if (hasVal && val.length > 4) num.style.fontSize = '11px';
-
+    const v = document.createElement('div');
+    v.className = 'strip-value ' + (val ? s.type : 'empty');
+    v.textContent = val || '—';
+    if (val && val.length > 5) v.style.fontSize = '12px';
     div.appendChild(lbl);
-    div.appendChild(num);
-    div.addEventListener('click', function() { state.active = s.key; render(); });
+    div.appendChild(v);
+    div.addEventListener('click', function() {
+      if (INPUTS[state.mode].indexOf(s.key) >= 0) { openKeypad(s.key); }
+      else { state.active = s.key; closeKeypad(); render(); }
+    });
     stripsEl.appendChild(div);
   });
 
-  // Reset button
-  document.getElementById('btn-reset').style.display = r ? 'block' : 'none';
+  document.getElementById('btn-reset').style.display = (r || INPUTS[state.mode].some(function(k){ return state[k]; })) ? 'block' : 'none';
 
-  // Results — only show after Calculate (not during live preview)
+  // Results — only after Calculate
   const resultsEl = document.getElementById('results');
   const saveWrap  = document.getElementById('save-wrap');
-  if (r && !r.live) {
+  if (r && state.hasCalculated) {
     resultsEl.style.display = 'flex';
     saveWrap.style.display  = 'block';
     resultsEl.innerHTML = '';
     let items = [];
     if (state.mode === 'flip') {
-      // Deal verdict if asking price entered
-      if (r.ask && r.askDiff !== null) {
+      if (r.noOffer) {
+        resultsEl.appendChild(verdictBox(false, 'Deal check', 'Repairs are more than 70% of ARV', 'There is no safe offer at these numbers. Lower the repairs or check the ARV.'));
+      } else if (r.askDiff !== null) {
         const works = r.askDiff >= 0;
-        const verdict = document.createElement('div');
-        verdict.style.cssText = 'width:100%;padding:12px 16px;border-radius:12px;margin-bottom:4px;background:' + (works?'rgba(100,200,100,0.15)':'rgba(255,60,60,0.15)') + ';border:1px solid ' + (works?'rgba(100,200,100,0.3)':'rgba(255,60,60,0.3)');
-        verdict.innerHTML = '<div style="font-size:9px;letter-spacing:0.15em;color:rgba(255,255,255,0.5);margin-bottom:4px">DEAL CHECK</div>'
-          + '<div style="font-size:16px;font-weight:800;color:' + (works?'#7EE8A2':RED) + '">'
-          + (works ? '✓ WORKS — offer ' + fmt(Math.abs(r.askDiff)) + ' above ask' : '✗ TOUGH — offer ' + fmt(Math.abs(r.askDiff)) + ' below ask')
-          + '</div>';
-        resultsEl.appendChild(verdict);
+        const main = works
+          ? 'Works — asking is ' + fmt(r.askDiff) + ' under your max offer'
+          : 'Tough — asking is ' + fmt(-r.askDiff) + ' over your max offer';
+        const sub = 'If you pay their ' + fmt(r.ask) + ': profit ' + fmtFull(r.askProfit) + ' (' + Math.round(r.askRoi) + '% ROI).'
+          + (works ? '' : ' Negotiate down to ' + fmt(r.maxOffer) + ' or less.');
+        resultsEl.appendChild(verdictBox(works, 'Deal check', main, sub));
       }
       items = [
-        {label:'MAX OFFER',   val:fmt(r.maxOffer), color:'#fff'},
-        {label:'REAL PROFIT', val:fmt(r.profit),   color:r.profit>=0?GOLD:RED},
-        {label:'ROI',         val:Math.round(r.roi)+'%', color:r.roi>=0?GOLD:RED},
+        {label:'Max Offer',         val:fmt(r.maxOffer), tone:r.maxOffer>0?'ink':'bad'},
+        {label:'Profit at Max Offer', val:fmt(r.profit), tone:r.profit>=0?'good':'bad'},
+        {label:'ROI',               val:Math.round(r.roi)+'%', tone:r.roi>=0?'good':'bad'},
       ];
     } else if (state.mode === 'sell') {
       items = [
-        {label:'BREAK EVEN', val:fmt(r.breakEven), color:'rgba(255,255,255,0.8)'},
-        {label:'→ 20%',      val:fmt(r.sell20),    color:'rgba(255,255,255,0.8)'},
-        {label:'→ 30%',      val:fmt(r.sell30),    color:'#fff'},
-        {label:'→ 40%',      val:fmt(r.sell40),    color:GOLD},
+        {label:'Break Even',     val:fmt(r.breakEven), tone:'ink'},
+        {label:'Sell for 20%',   val:fmt(r.sell20),    tone:'ink'},
+        {label:'Sell for 30%',   val:fmt(r.sell30),    tone:'gold'},
+        {label:'Sell for 40%',   val:fmt(r.sell40),    tone:'good'},
       ];
     } else {
+      if (r.maxMat <= 0) {
+        resultsEl.appendChild(verdictBox(false, 'Budget check', 'Not enough room for ' + state.profitPct + '% profit',
+          'Even with $0 in labor and materials you would make ' + fmtFull(r.profit) + '. Lower the target or the purchase price.'));
+      }
       items = [
-        {label:'MAX MATERIALS', val:fmt(r.maxMat),               color:r.maxMat>0?'#fff':RED},
-        {label:'YOUR PROFIT',   val:fmt(r.profit),               color:GOLD},
-        {label:'CLOSING+HOLD',  val:fmt(r.closing+r.holding),    color:RED},
+        {label:'Max Materials',  val:fmt(r.maxMat),            tone:r.maxMat>0?'ink':'bad'},
+        {label:'Your Profit',    val:fmt(r.profit),            tone:r.profit>=0?'good':'bad'},
+        {label:'Closing + Hold', val:fmt(r.closing+r.holding), tone:'bad'},
       ];
     }
     items.forEach(function(item) {
       const div = document.createElement('div');
       div.className = 'result-item';
-      div.innerHTML = '<div class="result-label">' + item.label + '</div><div class="result-value" style="color:' + item.color + '">' + item.val + '</div>';
+      div.innerHTML = '<div class="result-label">' + esc(item.label) + '</div><div class="result-value tone-' + item.tone + '">' + esc(item.val) + '</div>';
       resultsEl.appendChild(div);
     });
   } else {
@@ -517,9 +585,7 @@ function render() {
   }
 
   // Info panel
-  const infoKey = state.active === 'profit' && state.mode === 'budget' ? 'profit_b'
-                : state.active === 'spread'  && state.mode === 'budget' ? 'spread_b'
-                : state.active;
+  const infoKey = state.mode === 'budget' && (state.active === 'profit' || state.active === 'spread') ? state.active + '_b' : state.active;
   const info = INFO[infoKey];
   const infoPanel = document.getElementById('info-panel');
   if (info) {
@@ -529,46 +595,38 @@ function render() {
   } else {
     infoPanel.classList.remove('visible');
   }
+
+  document.getElementById('kp-field').textContent = state.editing ? 'Typing: ' + FIELD_NAMES[state.editing] : '';
   updateFields();
   updateSlider();
 }
 
-function getFieldRaw(field) {
-  if (field === 'arv')         return state.arv;
-  if (field === 'repairs')     return state.repairs;
-  if (field === 'askingPrice') return state.askingPrice;
-  if (field === 'buyPrice')    return state.buyPrice;
-  if (field === 'materials')   return state.materials;
-  if (field === 'budgetBuy')   return state.budgetBuy;
-  if (field === 'salePrice')   return state.salePrice;
-  return '';
-}
-
-function displayVal(raw) {
-  const n = parseFloat(raw)||0;
-  return n ? '$' + n.toLocaleString() : null;
+function verdictBox(good, title, main, sub) {
+  const d = document.createElement('div');
+  d.className = 'verdict ' + (good ? 'good' : 'bad');
+  d.innerHTML = '<div class="verdict-title">' + esc(title) + '</div><div class="verdict-main">' + (good ? '✓ ' : '✗ ') + esc(main) + '</div>'
+    + (sub ? '<div class="verdict-sub">' + esc(sub) + '</div>' : '');
+  return d;
 }
 
 function updateFields() {
   document.querySelectorAll('.field').forEach(function(el) {
     const f = el.dataset.field;
     if (!f) return;
-    const raw = getFieldRaw(f);
+    const n = num(state[f]);
     const dv = el.querySelector('.field-value');
-    const shown = displayVal(raw);
-    dv.innerHTML = shown ? shown : '<span class="field-placeholder">tap to enter</span>';
-    el.classList.toggle('active', state.active === f || (state.mode==='budget' && f==='budgetBuy' && state.active==='buyPrice'));
+    if (n) dv.textContent = fmtFull(n);
+    else dv.innerHTML = '<span class="field-placeholder">tap to enter' + (f === 'askingPrice' ? ' (optional)' : '') + '</span>';
+    el.classList.toggle('active', (state.editing || state.active) === f);
   });
 }
 
 function updateSlider() {
   const s = document.getElementById('profit-slider');
-  const v = document.getElementById('slider-val');
-  if (s) {
-    v.textContent = state.profitPct + '%';
-    const pct = ((state.profitPct - 5) / 35 * 100);
-    s.style.background = 'linear-gradient(to right, rgba(255,255,255,0.7) ' + pct + '%, rgba(255,255,255,0.2) ' + pct + '%)';
-  }
+  document.getElementById('slider-val').textContent = state.profitPct + '%';
+  s.value = state.profitPct;
+  const pct = (state.profitPct - 5) / 35 * 100;
+  s.style.background = 'linear-gradient(to right, #8F6209 ' + pct + '%, #E4DED3 ' + pct + '%)';
 }
 
 // ── Mode switch ──────────────────────────────────────────────────
@@ -576,196 +634,150 @@ function switchMode(mode) {
   const prev = state.mode;
   const r    = state.result;
 
-  // ── Smart carry-over ─────────────────────────────────────────
-  if (mode === 'sell') {
-    if (prev === 'flip' && r)   state.buyPrice  = String(Math.round(r.maxOffer));
-    else if (prev === 'budget') state.buyPrice  = state.budgetBuy;
-    if (prev === 'flip')        state.materials = state.repairs;
-  }
-  if (mode === 'budget') {
-    if (prev === 'flip' && r)   state.budgetBuy = String(Math.round(r.maxOffer));
-    else if (prev === 'sell')   state.budgetBuy = state.buyPrice;
-    if (prev === 'flip')        state.salePrice = state.arv;
+  // Carry numbers between tabs
+  if (prev === 'flip' && mode !== 'flip') {
+    if (r && r.maxOffer > 0) state.buyPrice = String(Math.round(r.maxOffer));
+    if (mode === 'sell'   && state.repairs) state.materials = state.repairs;
+    if (mode === 'budget' && state.arv)     state.salePrice = state.arv;
   }
   if (mode === 'flip') {
     if (prev === 'budget' && state.salePrice) state.arv     = state.salePrice;
-    if (prev === 'sell'   && state.materials) state.repairs = state.materials;
+    if (prev === 'sell'   && state.materials) { state.repairs = state.materials; state.repairsFromReno = false; }
   }
-  // ─────────────────────────────────────────────────────────────
 
   state.mode   = mode;
   state.result = null;
   state.hasCalculated = false;
-  state.active = mode === 'flip' ? 'arv' : 'buyPrice';
-  state.reno   = null;
-  document.getElementById('btn-calc').textContent = 'CALCULATE';
+  state.active = INPUTS[mode][0];
+  document.getElementById('btn-calc').textContent = 'Calculate';
 
-  document.querySelectorAll('.tab').forEach(function(t) {
-    t.classList.toggle('active', t.dataset.mode === mode);
-  });
-
-  document.getElementById('flip-fields').style.display   = mode==='flip'  ?'block':'none';
-  document.getElementById('sell-fields').style.display   = mode==='sell'  ?'flex':'none';
-  document.getElementById('budget-fields').style.display = mode==='budget'?'flex':'none';
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t.dataset.mode === mode); });
+  document.getElementById('flip-fields').style.display   = mode === 'flip'   ? 'block' : 'none';
+  document.getElementById('sell-fields').style.display   = mode === 'sell'   ? 'block' : 'none';
+  document.getElementById('budget-fields').style.display = mode === 'budget' ? 'block' : 'none';
 
   closeKeypad();
+  liveCalc();
   render();
 }
 
 // ── Keypad ───────────────────────────────────────────────────────
-const FIELD_KEYS = ['arv','repairs','buyPrice','materials','budgetBuy','salePrice'];
-
 function openKeypad(field) {
-  state.active = field === 'budgetBuy' ? 'buyPrice' : field;
+  state.editing = field;
+  state.active  = field;
   document.getElementById('keypad').classList.add('open');
-  document.getElementById('app').style.paddingBottom = '180px';
+  document.getElementById('app').style.paddingBottom = '300px';
   render();
 }
 
 function closeKeypad() {
+  state.editing = null;
   document.getElementById('keypad').classList.remove('open');
   document.getElementById('app').style.paddingBottom = '0';
 }
 
 function keypadPress(key) {
-  const field = state.mode==='flip'
-    ? (state.active==='arv' ? 'arv' : state.active==='askingPrice' ? 'askingPrice' : 'repairs')
-    : state.mode==='sell'
-    ? (state.active==='buyPrice'?'buyPrice':'materials')
-    : (state.active==='buyPrice'?'budgetBuy':'salePrice');
-
-  let cur = getFieldRaw(field);
-
-  if (key === 'X') { setState(field, cur.slice(0,-1)); return; }
-  if (key === 'C') { setState(field, ''); return; }
-  if (key === 'K') { const n=parseFloat(cur)||0; if(n>0) setState(field, String(n*1000)); return; }
+  const field = state.editing;
+  if (!field) return;
+  const cur = state[field];
+  if (key === 'X') { setField(field, cur.slice(0, -1)); return; }
+  if (key === 'C') { setField(field, ''); return; }
+  if (key === 'K') { const n = num(cur); if (n > 0 && n < 1e6) setField(field, String(n * 1000)); return; }
   if (cur.length >= 9) return;
-  setState(field, cur + key);
+  if (cur === '' && key === '0') return;
+  setField(field, cur + key);
 }
 
-function setState(field, val) {
-  if (field === 'arv')         state.arv = val;
-  if (field === 'repairs')     state.repairs = val;
-  if (field === 'askingPrice') state.askingPrice = val;
-  if (field === 'buyPrice')    state.buyPrice = val;
-  if (field === 'materials') state.materials = val;
-  if (field === 'budgetBuy') state.budgetBuy = val;
-  if (field === 'salePrice') state.salePrice = val;
+function setField(field, val) {
+  state[field] = val;
+  if (field === 'repairs') state.repairsFromReno = false;
+  if (field === 'arv' && state.reno && state.repairsFromReno) {
+    state.repairs = num(val) ? String(Math.round(num(val) * state.reno)) : '';
+  }
   liveCalc();
   render();
 }
 
-// Live calculation — updates strips in real time as you type
+// Live calculation — strips update as you type
 function liveCalc() {
-  const wasLive = state.hasCalculated; // if already calculated, keep results showing
-  if (state.mode === 'flip') {
-    const a = parseFloat(state.arv)||0, r = parseFloat(state.repairs)||0;
-    if (!a) { state.result = null; return; }
-    const maxOffer=a*0.70-r, closing=a*0.06, holding=a*0.03;
-    const spread=a-maxOffer-r, profit=spread-closing-holding;
-    const totalIn=maxOffer+r, roi=totalIn>0?(profit/totalIn)*100:0;
-    const repairPct=a>0?(r/a)*100:0, profitPctV=a>0?(profit/a)*100:0;
-    const ask = parseFloat(state.askingPrice)||0;
-    const askDiff = ask > 0 ? maxOffer - ask : null; // positive = offer above ask (rare), negative = offer below ask
-    state.result = {maxOffer,closing,holding,spread,profit,roi,repairPct,profitPctV,ask,askDiff,live:!wasLive};
-  }
-  if (state.mode === 'sell') {
-    const bp=parseFloat(state.buyPrice)||0, m=parseFloat(state.materials)||0;
-    if (!bp) { state.result = null; return; }
-    const allIn=bp+m, c=0.06;
-    state.result = {breakEven:allIn/(1-c),sell20:allIn/(1-c-0.20),sell30:allIn/(1-c-0.30),sell40:allIn/(1-c-0.40),live:!wasLive};
-  }
-  if (state.mode === 'budget') {
-    const bp=parseFloat(state.budgetBuy)||0, sp=parseFloat(state.salePrice)||0;
-    if (!bp||!sp) { state.result = null; return; }
-    const spread=sp-bp, closing=sp*0.06, holding=sp*0.03;
-    const profit=sp*(state.profitPct/100), maxMat=spread-closing-holding-profit;
-    state.result = {spread,closing,holding,profit,maxMat,live:!wasLive};
-  }
+  if (state.mode === 'flip')   state.result = calcFlip(num(state.arv), num(state.repairs), num(state.askingPrice));
+  if (state.mode === 'sell')   state.result = calcSell(num(state.buyPrice), num(state.materials));
+  if (state.mode === 'budget') state.result = calcBudget(num(state.buyPrice), num(state.salePrice), state.profitPct);
+  if (!state.result) state.hasCalculated = false;
 }
 
 // ── Calculate ────────────────────────────────────────────────────
 function calculate() {
   liveCalc();
   if (!state.result) { shake(); return; }
-  state.result.live = false;
   state.hasCalculated = true;
-  if (state.mode === 'flip')   state.active = 'maxOffer';
-  if (state.mode === 'sell')   state.active = 'sell30';
-  if (state.mode === 'budget') state.active = 'maxMat';
-  document.getElementById('btn-calc').textContent = 'RECALCULATE';
+  state.active = state.mode === 'flip' ? 'maxOffer' : state.mode === 'sell' ? 'sell30' : 'maxMat';
+  document.getElementById('btn-calc').textContent = 'Recalculate';
   closeKeypad();
   render();
 }
 
-function reset() {
-  state.arv=''; state.repairs=''; state.askingPrice=''; state.buyPrice=''; state.materials='';
-  state.budgetBuy=''; state.salePrice=''; state.result=null; state.reno=null;
-  state.hasCalculated = false;
-  state.active = state.mode==='flip'?'arv':'buyPrice';
-  document.getElementById('btn-calc').textContent = 'CALCULATE';
+function clearReno() {
+  state.reno = null; state.repairsFromReno = false;
   document.querySelectorAll('.reno-btn').forEach(function(b){ b.classList.remove('active'); });
   document.getElementById('reno-info').style.display = 'none';
+}
+
+function reset() {
+  state.arv = ''; state.repairs = ''; state.askingPrice = ''; state.buyPrice = ''; state.materials = ''; state.salePrice = '';
+  state.result = null; state.hasCalculated = false;
+  state.active = INPUTS[state.mode][0];
+  clearReno();
+  document.getElementById('btn-calc').textContent = 'Calculate';
   closeKeypad();
   render();
 }
 
 function shake() {
   const btn = document.getElementById('btn-calc');
+  btn.classList.remove('shake'); void btn.offsetWidth;
   btn.classList.add('shake');
-  setTimeout(function(){ btn.classList.remove('shake'); }, 400);
+  setTimeout(function(){ btn.classList.remove('shake'); }, 450);
 }
 
 // ── Event listeners ──────────────────────────────────────────────
 document.querySelectorAll('.tab').forEach(function(t) {
-  t.addEventListener('click', function() { switchMode(t.dataset.mode); });
+  t.addEventListener('click', function() { if (t.dataset.mode !== state.mode) switchMode(t.dataset.mode); });
 });
-
 document.getElementById('btn-calc').addEventListener('click', calculate);
 document.getElementById('btn-reset').addEventListener('click', reset);
-
-document.getElementById('btn-done').addEventListener('click', closeKeypad);
+document.getElementById('btn-done').addEventListener('click', function() { closeKeypad(); render(); });
 document.getElementById('btn-k').addEventListener('click', function() { keypadPress('K'); });
-
 document.querySelectorAll('.kp-btn').forEach(function(btn) {
   btn.addEventListener('click', function() { keypadPress(btn.dataset.key); });
 });
-
-// Field taps
 document.addEventListener('click', function(e) {
   const field = e.target.closest('.field');
-  if (field && field.dataset.field) {
-    openKeypad(field.dataset.field);
-  }
+  if (field && field.dataset.field) openKeypad(field.dataset.field);
 });
 
-// Reno buttons
+const RENO_NAMES = {'0.12':'Cosmetic — paint, floors, fixtures', '0.175':'Moderate — kitchen, bath, appliances', '0.25':'Major — roof, HVAC, structural'};
 document.querySelectorAll('.reno-btn').forEach(function(btn) {
   btn.addEventListener('click', function() {
     const pct = parseFloat(btn.dataset.pct);
-    const a = parseFloat(state.arv)||0;
+    const a = num(state.arv);
     document.querySelectorAll('.reno-btn').forEach(function(b){ b.classList.remove('active'); });
     btn.classList.add('active');
     state.reno = pct;
-    if (a > 0) {
-      state.repairs = String(Math.round(a * pct));
-      state.active = 'repairs';
-    } else {
-      state.active = 'arv';
-    }
+    state.repairsFromReno = true;
+    state.repairs = a > 0 ? String(Math.round(a * pct)) : '';
+    state.active = a > 0 ? 'repairs' : 'arv';
     const info = document.getElementById('reno-info');
-    const names = {0.12:'Cosmetic — paint, floors, fixtures', 0.175:'Moderate — kitchen, bath, appliances', 0.25:'Major — roof, HVAC, structural'};
-    info.textContent = names[pct] || '';
+    info.textContent = RENO_NAMES[btn.dataset.pct] + (a > 0 ? '' : '. Enter the ARV and repairs fill in.');
     info.style.display = 'block';
+    liveCalc();
     render();
   });
 });
 
-// Slider
 document.getElementById('profit-slider').addEventListener('input', function() {
-  state.profitPct = parseInt(this.value);
+  state.profitPct = parseInt(this.value, 10);
   liveCalc();
-  updateSlider();
   render();
 });
 
@@ -776,15 +788,23 @@ function getHistory() {
 function saveHistory(list) {
   try { localStorage.setItem('flipcalc_history', JSON.stringify(list)); } catch(e) {}
 }
-
 function openHistory() {
   renderHistory();
   document.getElementById('history-overlay').classList.add('open');
-  setTimeout(function(){ document.getElementById('history-panel').classList.add('open'); }, 10);
+  document.getElementById('history-panel').classList.add('open');
 }
 function closeHistory() {
   document.getElementById('history-panel').classList.remove('open');
   document.getElementById('history-overlay').classList.remove('open');
+}
+
+// Headline number + label for a saved deal (older saves included)
+function dealSummary(deal) {
+  if (deal.headline !== undefined) return deal;
+  if (deal.mode === 'flip')   return { headline: deal.maxOffer, headlineLabel: 'max offer', profit: deal.profit };
+  if (deal.mode === 'budget') return { headline: deal.maxMat,   headlineLabel: 'max materials', profit: deal.profit };
+  const r = calcSell(num(deal.buyPrice || deal.budgetBuy), num(deal.materials));
+  return { headline: r ? r.sell30 : 0, headlineLabel: 'sell for 30%', profit: null };
 }
 
 function renderHistory() {
@@ -796,46 +816,42 @@ function renderHistory() {
   empty.style.display = 'none';
   list.slice().reverse().forEach(function(deal, idx) {
     const realIdx = list.length - 1 - idx;
+    const s = dealSummary(deal);
     const item = document.createElement('div');
     item.className = 'history-item';
-    const profitColor = deal.profit >= 0 ? '#C4962A' : '#FF5C5C';
+    const profitLine = s.profit === null || s.profit === undefined ? ''
+      : '<div class="history-item-profit" style="color:' + (s.profit >= 0 ? '#1F7A3D' : '#B42318') + '">' + (s.profit >= 0 ? '+' : '') + fmt(s.profit) + ' profit</div>';
     item.innerHTML =
       '<div class="history-item-left">' +
-        '<div class="history-item-name">' + deal.name + '</div>' +
-        '<div class="history-item-meta">' + deal.mode.toUpperCase() + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
+        '<div class="history-item-name">' + esc(deal.name) + '</div>' +
+        '<div class="history-item-meta">' + esc({flip:'Flip 70%', sell:'Sell Price', budget:'Mat. Budget'}[deal.mode] || deal.mode) + ' · ' + new Date(deal.ts).toLocaleDateString() + '</div>' +
       '</div>' +
       '<div class="history-item-right">' +
-        '<div class="history-item-offer">' + fmt(deal.maxOffer || deal.maxMat || 0) + '</div>' +
-        '<div class="history-item-profit" style="color:' + profitColor + '">' + (deal.profit >= 0 ? '+' : '') + fmt(deal.profit) + ' profit</div>' +
+        '<div class="history-item-offer">' + fmt(s.headline || 0) + '</div>' +
+        '<div class="history-item-meta">' + esc(s.headlineLabel || '') + '</div>' +
+        profitLine +
       '</div>' +
-      '<button class="history-item-del" data-idx="' + realIdx + '">🗑</button>';
-
+      '<button class="history-item-del" aria-label="Delete deal">🗑</button>';
     item.querySelector('.history-item-del').addEventListener('click', function(e) {
       e.stopPropagation();
       const h = getHistory(); h.splice(realIdx, 1); saveHistory(h); renderHistory();
     });
-    item.addEventListener('click', function(e) {
-      if (e.target.classList.contains('history-item-del')) return;
-      loadDeal(deal);
-      closeHistory();
-    });
+    item.addEventListener('click', function() { loadDeal(deal); closeHistory(); });
     el.appendChild(item);
   });
 }
 
 function loadDeal(deal) {
   switchMode(deal.mode);
+  clearReno();
   state.arv         = String(deal.arv || '');
   state.repairs     = String(deal.repairs || '');
   state.askingPrice = String(deal.askingPrice || '');
-  state.buyPrice    = String(deal.buyPrice || '');
+  state.buyPrice    = String(deal.buyPrice || deal.budgetBuy || '');
   state.materials   = String(deal.materials || '');
-  state.budgetBuy   = String(deal.budgetBuy || '');
   state.salePrice   = String(deal.salePrice || '');
   state.profitPct   = deal.profitPct || 15;
-  liveCalc();
-  if (state.result) { state.result.live = false; state.hasCalculated = true; document.getElementById('btn-calc').textContent = 'RECALCULATE'; }
-  render();
+  calculate();
 }
 
 function openNamePrompt() {
@@ -849,37 +865,39 @@ function closeNamePrompt() {
   document.getElementById('name-prompt').classList.remove('open');
 }
 function saveDeal(name) {
-  if (!name.trim() || !state.result) return;
+  if (!name.trim() || !state.result) return false;
   const r = state.result;
   const deal = {
     name: name.trim(), mode: state.mode, ts: Date.now(),
     arv: state.arv, repairs: state.repairs, askingPrice: state.askingPrice,
-    buyPrice: state.buyPrice, materials: state.materials,
-    budgetBuy: state.budgetBuy, salePrice: state.salePrice, profitPct: state.profitPct,
-    maxOffer: r.maxOffer || null, maxMat: r.maxMat || null,
-    profit: r.profit || 0,
+    buyPrice: state.buyPrice, materials: state.materials, salePrice: state.salePrice, profitPct: state.profitPct,
+    maxOffer: r.maxOffer, maxMat: r.maxMat,
+    headline: state.mode === 'flip' ? r.maxOffer : state.mode === 'sell' ? r.sell30 : r.maxMat,
+    headlineLabel: state.mode === 'flip' ? 'max offer' : state.mode === 'sell' ? 'sell for 30%' : 'max materials',
+    profit: state.mode === 'sell' ? null : r.profit,
   };
   const h = getHistory(); h.push(deal); saveHistory(h);
+  return true;
+}
+function confirmSave() {
+  const ok = saveDeal(document.getElementById('name-input').value);
+  closeNamePrompt();
+  if (!ok) return;
+  const btn = document.getElementById('btn-save');
+  btn.textContent = '✓  Deal Saved!';
+  setTimeout(function(){ btn.innerHTML = '💾 &nbsp;Save this Deal'; }, 2000);
 }
 
-// History event listeners
 document.getElementById('btn-history').addEventListener('click', openHistory);
 document.getElementById('btn-close-history').addEventListener('click', closeHistory);
 document.getElementById('history-overlay').addEventListener('click', closeHistory);
 document.getElementById('btn-save').addEventListener('click', openNamePrompt);
 document.getElementById('btn-name-cancel').addEventListener('click', closeNamePrompt);
 document.getElementById('name-overlay').addEventListener('click', closeNamePrompt);
-document.getElementById('btn-name-save').addEventListener('click', function() {
-  saveDeal(document.getElementById('name-input').value);
-  closeNamePrompt();
-  // Brief confirmation
-  const btn = document.getElementById('btn-save');
-  btn.textContent = '✓  Deal Saved!';
-  setTimeout(function(){ btn.textContent = '💾  Save this Deal'; }, 2000);
-});
-document.getElementById('name-input').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') { saveDeal(this.value); closeNamePrompt(); }
-});
+document.getElementById('btn-name-save').addEventListener('click', confirmSave);
+document.getElementById('name-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') confirmSave(); });
+
+render();
 </script>
 </body>
 </html>
