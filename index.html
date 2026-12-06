@@ -23,6 +23,10 @@
       --dark: #2B2116;      /* buttons */
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Fast taps on the keypad must not zoom the page (iPhone double-tap zoom).
+       'manipulation' still allows scrolling and two-finger pinch-zoom. */
+    html, body, * { touch-action: manipulation; }
+    button, .field, .strip { -webkit-user-select: none; user-select: none; }
     html { height: 100%; }
     body {
       min-height: 100%;
